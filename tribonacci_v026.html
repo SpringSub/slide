@@ -1,0 +1,1049 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>トリボナッチ｜数列プレゼンテーション v0.26</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>
+window.MathJax = { tex:{inlineMath:[['\\(','\\)'],['$','$']],displayMath:[['\\[','\\]'],['$$','$$']]}, svg:{fontCache:'global'}, options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']} };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<style>
+:root{--bg:#0c1220;--panel:#121c2d;--panel2:#172338;--border:#27354b;--text:#edf3ff;--muted:#93a4bd;--accent:#77a8ff;--accent2:#9d8cff;--cyan:#70d8d0;--good:#80d9a6;--danger:#ff8585;--slide:#fff;--ink:#162137;--shadow:0 18px 50px #0005}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;font-family:Inter,"Noto Sans JP",system-ui,sans-serif;background:var(--bg);color:var(--text);overflow:hidden}button,input,textarea,select{font:inherit}button{cursor:pointer;color:inherit}.app{height:100dvh;display:grid;grid-template-rows:58px minmax(0,1fr);}
+.topbar{display:flex;align-items:center;gap:10px;padding:0 14px;background:#101827;border-bottom:1px solid var(--border);z-index:20}.brand{display:flex;align-items:center;gap:10px;min-width:220px}.logo{width:31px;height:31px;border-radius:10px;background:linear-gradient(135deg,#6da5ff,#9f8bff);display:grid;place-items:center;color:#101827;font-weight:900}.brand strong{font-size:14px;letter-spacing:.02em}.brand small{display:block;color:var(--muted);font-size:10px;margin-top:1px}.top-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.top-spacer{flex:1}.status{font-size:11px;color:var(--muted);white-space:nowrap}.btn{border:1px solid var(--border);background:#1a2940;padding:8px 11px;border-radius:9px;font-size:12px;font-weight:600;transition:.15s}.btn:hover{border-color:#658bc6;background:#223552}.btn.primary{background:var(--accent);color:#0b1422;border-color:var(--accent)}.btn.primary:hover{background:#9abaff}.btn.ghost{background:transparent}.btn.danger{color:#ffabab}.btn.small{padding:5px 8px;font-size:11px}.btn:disabled{opacity:.4;cursor:not-allowed}
+.workspace{min-height:0;display:grid;grid-template-columns:206px minmax(0,1fr) 284px}.sidebar{background:var(--panel);min-height:0;display:flex;flex-direction:column;border-right:1px solid var(--border)}.sidebar.right{border-right:0;border-left:1px solid var(--border)}.side-head{padding:14px 13px 10px;display:flex;align-items:center;justify-content:space-between}.side-head h3{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:0}.slide-list{overflow:auto;padding:4px 9px 18px;display:flex;flex-direction:column;gap:8px}.slide-thumb{position:relative;border:1px solid var(--border);background:#0e1726;border-radius:10px;padding:7px;text-align:left;display:block;width:100%;color:var(--text)}.slide-thumb.active{border:2px solid var(--accent);padding:6px;box-shadow:0 0 0 2px #77a8ff20}.thumb-preview{height:86px;background:#fff;border-radius:5px;color:#162137;overflow:hidden;position:relative;padding:8px;font-size:9px}.thumb-preview b{font-size:11px}.thumb-preview .mini-line{height:3px;background:#d9e4f4;border-radius:5px;margin-top:6px;width:60%}.thumb-caption{display:flex;align-items:center;justify-content:space-between;margin-top:7px;font-size:11px;color:#b9c7da}.thumb-caption span:last-child{color:#778aa5}.slide-no{font-weight:700;color:var(--accent)}.left-footer{padding:10px;border-top:1px solid var(--border);display:grid;grid-template-columns:1fr 1fr;gap:6px}.center{min-width:0;min-height:0;display:flex;flex-direction:column;background:#0b1220}.toolbar{height:48px;flex-shrink:0;display:flex;align-items:center;gap:7px;padding:0 14px;border-bottom:1px solid #1c2a40;overflow-x:auto}.tool-label{font-size:10px;color:var(--muted);margin-right:2px;white-space:nowrap}.toolbar .btn{white-space:nowrap}.stage-wrap{flex:1;min-height:0;overflow:auto;display:flex;align-items:center;justify-content:center;padding:22px}.slide{width:min(100%,1120px);aspect-ratio:16/9;background:var(--slide);color:var(--ink);position:relative;box-shadow:var(--shadow);overflow:hidden;border-radius:4px;flex-shrink:0;container-type:inline-size}.slide.empty:after{content:'上のツールバーから要素を追加';position:absolute;inset:0;display:grid;place-items:center;color:#93a0b5;font-size:2cqw;pointer-events:none}.slide-object{position:absolute;min-width:3%;min-height:3%;outline:1px solid transparent;border-radius:4px;isolation:isolate}.slide-object.selected{outline:2px solid #5795ff;outline-offset:2px}.resize-handle{position:absolute;width:11px;height:11px;border:1.5px solid #3479e8;background:#fff;border-radius:3px;z-index:8;display:none;touch-action:none;box-shadow:0 1px 4px #17243b55}.slide-object.selected .resize-handle{display:block}.resize-handle.nw{left:-6px;top:-6px;cursor:nwse-resize}.resize-handle.n{left:calc(50% - 5px);top:-6px;cursor:ns-resize}.resize-handle.ne{right:-6px;top:-6px;cursor:nesw-resize}.resize-handle.e{right:-6px;top:calc(50% - 5px);cursor:ew-resize}.resize-handle.se{right:-6px;bottom:-6px;cursor:nwse-resize}.resize-handle.s{left:calc(50% - 5px);bottom:-6px;cursor:ns-resize}.resize-handle.sw{left:-6px;bottom:-6px;cursor:nesw-resize}.resize-handle.w{left:-6px;top:calc(50% - 5px);cursor:ew-resize}.object-grip{position:absolute;left:0;top:-16px;height:15px;min-width:32px;padding:1px 5px;background:#5795ff;color:#fff;font-size:9px;line-height:13px;border-radius:4px 4px 0 0;cursor:grab;display:none;z-index:4;touch-action:none;user-select:none}.slide-object.selected .object-grip{display:block}.text-content{width:100%;height:100%;min-height:35px;padding:5px 7px;outline:none;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:2cqw;line-height:1.35}.text-content{cursor:grab;user-select:none;-webkit-user-select:none}.text-content[contenteditable="true"]{cursor:text;user-select:text;-webkit-user-select:text}.text-content:focus{background:#5795ff0a}.image-content{width:100%;height:100%;object-fit:contain;display:block}.formula-content{width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:5px;overflow:hidden;font-size:2.2cqw}.formula-content mjx-container{max-width:100%;overflow:visible}.visual-card{width:100%;height:100%;border:1px solid #d8e2ef;border-radius:10px;background:#fbfdff;overflow:hidden;color:#18243a;display:flex;flex-direction:column}.visual-head{height:32px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 9px;border-bottom:1px solid #e4ebf5;font-size:10px;font-weight:700;color:#53647b}.visual-head .sub{font-size:9px;color:#8a9ab0;font-weight:500}.visual-body{flex:1;min-height:0;position:relative;padding:4px}.pascal-svg{width:100%;height:100%;display:block;touch-action:pan-y}.pascal-node{fill:#fff;stroke:#b9c9dc;stroke-width:1}.pascal-node.active{fill:#ffe79a;stroke:#dc9d26;stroke-width:2}.pascal-node text{font-size:10px;fill:#233149;text-anchor:middle;dominant-baseline:central;font-weight:600}.pascal-link{stroke:#ff9c43;stroke-width:2.4;stroke-linecap:round;opacity:.15;fill:none}.pascal-link.active{opacity:1;stroke-width:3.4}.p-controls{height:30px;flex-shrink:0;display:flex;align-items:center;gap:5px;padding:0 7px;border-top:1px solid #e4ebf5;font-size:9px;color:#667891}.p-controls button,.seq-controls button{border:1px solid #ccd8e7;background:white;color:#283750;border-radius:5px;padding:3px 7px;font-size:9px}.p-controls input{width:42px;border:1px solid #ccd8e7;border-radius:4px;color:#27364d;padding:2px 4px;font-size:10px}.p-controls .sum{margin-left:auto;font-weight:700;color:#bf7215;white-space:nowrap}.sequence-card{width:100%;height:100%;background:#fbfdff;border:1px solid #d8e2ef;border-radius:10px;color:#19253a;display:flex;flex-direction:column;overflow:hidden}.seq-title{padding:9px 12px 2px;font-weight:800;font-size:1.45cqw}.seq-subtitle{padding:0 12px;color:#718098;font-size:.88cqw}.seq-stage{flex:1;display:flex;flex-direction:column;justify-content:center;gap:1.2cqw;padding:7px 0;min-height:0;overflow:hidden}.seq-equation{min-height:3.2em;display:flex;align-items:center;justify-content:center;gap:.55cqw;padding:0 1cqw;color:#52647d;font-size:1.35cqw;white-space:nowrap;overflow:hidden}.seq-equation strong{color:#187447;font-size:1.5em}.seq-flow-window{width:100%;overflow:hidden;padding:.5cqw 0;display:flex;justify-content:center}.seq-flow-track{flex:0 0 auto;display:flex;align-items:center;gap:.7cqw;width:max-content;padding:0 1cqw;transition:transform .48s cubic-bezier(.2,.75,.2,1);will-change:transform}.seq-term{flex:0 0 auto;min-width:5.8cqw;padding:.85cqw .9cqw;background:#edf4ff;border:1px solid #c9daf4;border-radius:9px;text-align:center;font-size:1.65cqw;font-weight:750;color:#203451;transition:background .2s,border-color .2s,transform .2s}.seq-term .term-label{display:block;font-size:.72cqw;color:#6d7f98;font-weight:600;margin-bottom:3px}.seq-term.newest{background:#e8f8f1;border-color:#a8ddc5;color:#187447;animation:popIn .38s ease both}.seq-term.seed{background:#f3f6fb}.seq-controls{padding:6px 9px;border-top:1px solid #e4ebf5;display:flex;align-items:center;gap:5px;font-size:9px;color:#65768d}.seq-controls input{width:45px;padding:2px 4px;border:1px solid #ccd8e7;border-radius:4px;font-size:9px}.seq-controls .seq-status{margin-left:auto;white-space:nowrap}.pyramid-frame{width:100%;height:100%;border:0;background:#fff}.pyramid-empty{height:100%;display:grid;place-items:center;text-align:center;padding:20px;color:#52627a;font-size:12px}.pyramid-empty a{color:#2865bb}.app.presenting{position:fixed;inset:0;width:100vw;height:100dvh;min-height:0;display:block;z-index:999;background:#05080f;overflow:hidden}.presenting .workspace{position:absolute;inset:0;display:block;width:100%;height:100%;min-height:0}.presenting .sidebar,.presenting .toolbar,.presenting .topbar .edit-only,.presenting .mobile-tabs{display:none!important}.presenting .center{position:absolute;inset:0;width:100%;height:100%;min-height:0;background:#05080f;display:block}.presenting .stage-wrap{position:absolute;inset:0;width:100%;height:100%;padding:0;overflow:hidden;display:flex;align-items:center;justify-content:center}.presenting .slide{width:min(100vw,calc(100dvh * 16 / 9));height:min(100dvh,calc(100vw * 9 / 16));max-width:100vw;max-height:100dvh;aspect-ratio:16/9;border-radius:0;box-shadow:none}.presenting .topbar{position:fixed;z-index:1003;top:8px;right:8px;width:auto;height:auto;padding:0;background:transparent;border:0;opacity:.9;pointer-events:none}.presenting .topbar #presentBtn{pointer-events:auto;background:#172338dd;color:#fff;border-color:#52627a;box-shadow:0 2px 12px #0005}.presenting .brand,.presenting .status{display:none}
+.present-nav{display:none;position:absolute;inset:0;z-index:1002;pointer-events:none;touch-action:pan-y}
+.presenting .present-nav{display:block}
+.present-nav button{position:absolute;top:50%;transform:translateY(-50%);width:58px;height:78px;border:1px solid #d6e1f055;border-radius:16px;background:#101b2dcc;color:#fff;font-size:48px;line-height:1;font-family:system-ui,sans-serif;display:grid;place-items:center;box-shadow:0 3px 18px #0005;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.present-nav button:active{background:#31517ddd;transform:translateY(-50%) scale(.96)}
+.present-nav button:disabled{opacity:.22}
+#presentPrev{left:max(12px,env(safe-area-inset-left))}
+#presentNext{right:max(12px,env(safe-area-inset-right))}
+.present-counter{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:6px 12px;border:1px solid #d6e1f044;border-radius:99px;background:#101b2dcc;color:#fff;font-size:12px;font-variant-numeric:tabular-nums;letter-spacing:.04em;pointer-events:none}
+.presenting .stage-wrap{touch-action:pan-y}
+@media(max-width:760px){.present-nav button{width:48px;height:68px;border-radius:13px;font-size:42px;background:#101b2dbb}.present-counter{font-size:11px;padding:5px 10px}}
+
+.right-content{padding:0 12px 18px;overflow:auto}.panel-section{padding:12px 0;border-bottom:1px solid var(--border)}.panel-section h4{margin:0 0 9px;color:#c8d5e8;font-size:11px}.field{display:flex;flex-direction:column;gap:5px;margin:8px 0}.field label{font-size:10px;color:var(--muted)}.field input,.field textarea,.field select{width:100%;padding:8px;border-radius:7px;border:1px solid var(--border);background:#0d1727;color:var(--text);font-size:12px;outline:none}.field textarea{min-height:65px;resize:vertical;line-height:1.5}.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--accent)}.field-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hint{font-size:10px;line-height:1.5;color:#8294ae}.empty-inspector{color:#8798b1;font-size:11px;line-height:1.7;padding:14px 3px}.pill{font-size:9px;border-radius:20px;padding:3px 7px;background:#20314b;color:#a9c8ff}.property-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}.formula-preview{padding:10px;background:#0c1625;border:1px solid var(--border);border-radius:7px;min-height:40px;overflow:auto;font-size:14px}.formula-preview mjx-container{color:#eaf1ff!important}.mobile-tabs{display:none}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;background:#243753;border:1px solid #48668f;color:#f2f6ff;border-radius:9px;padding:9px 13px;font-size:11px;z-index:100;transition:.22s;box-shadow:var(--shadow)}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}.modal-backdrop{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;z-index:90;padding:16px}.modal-backdrop.open{display:flex}.modal{width:min(460px,100%);background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px;box-shadow:var(--shadow)}.modal h3{margin:0 0 10px;font-size:15px}.modal p{font-size:11px;color:var(--muted);line-height:1.6}.modal .field textarea{min-height:100px}.modal-actions{display:flex;justify-content:flex-end;gap:7px;margin-top:12px}
+@keyframes popIn{0%{transform:translateY(9px) scale(.92);opacity:0}100%{transform:translateY(0) scale(1);opacity:1}}
+@media(max-width:1050px){.workspace{grid-template-columns:170px minmax(0,1fr) 250px}.brand{min-width:175px}.status{display:none}}
+@media(max-width:760px){.app{grid-template-rows:52px minmax(0,1fr)}.topbar{padding:0 8px;gap:6px}.brand{min-width:0}.brand small{display:none}.brand strong{font-size:12px}.logo{width:28px;height:28px}.top-actions{gap:4px}.top-actions .btn{padding:7px 8px;font-size:10px}.workspace{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}.sidebar.left{display:none}.center{grid-row:1}.sidebar.right{display:none}.mobile-tabs{height:48px;display:flex;background:var(--panel);border-top:1px solid var(--border);justify-content:space-around;align-items:center}.mobile-tabs button{background:transparent;border:0;color:var(--muted);font-size:11px;padding:8px 13px}.mobile-tabs button.active{color:var(--accent)}.stage-wrap{padding:10px}.slide{width:100%}.toolbar{height:44px;padding:0 8px}.toolbar .btn{padding:6px 8px;font-size:10px}.presenting .mobile-tabs{display:none}.presenting .workspace{grid-template-rows:minmax(0,1fr)}.presenting .stage-wrap{padding:0}}
+
+@media(max-width:900px){.workspace{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 48px}.sidebar.left,.sidebar.right{display:none}.mobile-tabs{height:48px;display:flex;background:var(--panel);border-top:1px solid var(--border);justify-content:space-around;align-items:center}.mobile-tabs button{background:transparent;border:0;color:var(--muted);font-size:11px;padding:8px 13px}.mobile-tabs button.active{color:var(--accent)}.workspace.mobile-show-slides .sidebar.left{display:flex;position:fixed;left:0;top:52px;bottom:48px;width:min(310px,88vw);z-index:45;box-shadow:var(--shadow)}.workspace.mobile-show-settings .sidebar.right{display:flex;position:fixed;right:0;top:52px;bottom:48px;width:min(330px,90vw);z-index:45;box-shadow:var(--shadow)}.presenting .workspace{grid-template-rows:minmax(0,1fr)}.presenting .mobile-tabs{display:none}.presenting .stage-wrap{padding:0}}
+
+/* v0.3 refinements */
+.slide-object[data-type="sequence"]{container-type:size;}
+.object-grip{top:-31px;height:28px;min-width:72px;padding:4px 10px;font-size:12px;line-height:20px;border-radius:6px 6px 0 0;}
+.resize-handle{width:17px;height:17px;border-width:2px;border-radius:5px;}
+.resize-handle.nw{left:-9px;top:-9px}.resize-handle.n{left:calc(50% - 8px);top:-9px}.resize-handle.ne{right:-9px;top:-9px}
+.resize-handle.e{right:-9px;top:calc(50% - 8px)}.resize-handle.se{right:-9px;bottom:-9px}
+.resize-handle.s{left:calc(50% - 8px);bottom:-9px}.resize-handle.sw{left:-9px;bottom:-9px}.resize-handle.w{left:-9px;top:calc(50% - 8px)}
+.sequence-card{--seq-unit:min(1cqw,2.25cqh);}
+.sequence-card .seq-title{font-size:clamp(4px,calc(var(--seq-unit)*1.55),25px);padding:calc(var(--seq-unit)*1.2) calc(var(--seq-unit)*1.55) calc(var(--seq-unit)*.3);}
+.sequence-card .seq-subtitle{font-size:clamp(4px,calc(var(--seq-unit)*.88),15px);padding:0 calc(var(--seq-unit)*1.55);}
+.sequence-card .seq-stage{gap:calc(var(--seq-unit)*1.2);padding:calc(var(--seq-unit)*.8) 0;}
+.sequence-card .seq-equation{font-size:clamp(4px,calc(var(--seq-unit)*1.35),22px);padding:0 calc(var(--seq-unit));}
+.sequence-card .seq-flow-window{padding:calc(var(--seq-unit)*.5) 0;}
+.sequence-card .seq-flow-track{gap:calc(var(--seq-unit)*.7);padding:0 calc(var(--seq-unit));}
+.sequence-card .seq-term{min-width:calc(var(--seq-unit)*5.8);padding:calc(var(--seq-unit)*.85) calc(var(--seq-unit)*.9);font-size:clamp(4px,calc(var(--seq-unit)*1.65),26px);border-radius:calc(var(--seq-unit)*1.1);}
+.sequence-card .seq-term .term-label{font-size:clamp(3px,calc(var(--seq-unit)*.72),12px);margin-bottom:calc(var(--seq-unit)*.35);}
+.sequence-card .seq-controls{padding:calc(var(--seq-unit)*.55) calc(var(--seq-unit)*.9);gap:calc(var(--seq-unit)*.5);font-size:clamp(3px,calc(var(--seq-unit)*.95),14px);}
+.sequence-card .seq-controls button{padding:calc(var(--seq-unit)*.35) calc(var(--seq-unit)*.75);font-size:clamp(3px,calc(var(--seq-unit)*.92),13px);border-radius:calc(var(--seq-unit)*.55);}
+.sequence-card .seq-controls input{width:calc(var(--seq-unit)*5.5);min-width:25px;padding:calc(var(--seq-unit)*.2) calc(var(--seq-unit)*.35);font-size:clamp(3px,calc(var(--seq-unit)*.9),12px);}
+.sequence-card .seq-controls .seq-status{font-size:clamp(3px,calc(var(--seq-unit)*.9),12px);}
+.speaker-notes{min-height:145px!important;resize:vertical;font-size:12px!important;line-height:1.65!important;}
+.speaker-note-hint{font-size:10px;color:#8294ae;line-height:1.5;margin-top:5px;}
+@media(max-width:760px){.resize-handle{width:20px;height:20px}.object-grip{height:30px;top:-33px;min-width:76px;font-size:12px}}
+
+
+/* v0.4: inner-content scaling (independent from the outer object frame) */
+.slide-object[data-type="pascal"] .visual-head,
+.slide-object[data-type="pyramid"] .visual-head,
+@media(max-width:760px){#exportCurrentPng,#exportAllPng{font-size:9px;padding:6px 7px}}
+
+
+/* v0.6: double-click to select resizable inner content; single drag moves it */
+.slide-object.inner-editing{outline:1px dashed #9ab4d8;outline-offset:1px}
+.slide-object.inner-editing .object-grip,.slide-object.inner-editing .resize-handle{display:none!important}
+.inner-clip{position:absolute;inset:1px;overflow:hidden;border-radius:9px;background:#fbfdff}
+.inner-part{position:absolute;box-sizing:border-box;min-width:3%;min-height:3%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.inner-part:active{cursor:grabbing}
+.inner-part.active{outline:1.5px dashed #4387ed;outline-offset:-1px}
+.inner-static{pointer-events:auto;user-select:none;-webkit-user-select:none}
+.slide-object[data-type="pascal"] .visual-head{z-index:40}
+.slide-object[data-type="pascal"] .pascal-graph-part{z-index:10}
+.slide-object[data-type="pascal"] .pascal-sum-label{z-index:30}
+.slide-object[data-type="pascal"] .p-controls{z-index:50}
+.slide-object[data-type="sequence"] .seq-title,.slide-object[data-type="sequence"] .seq-subtitle{z-index:50}
+.slide-object[data-type="sequence"] .seq-equation{z-index:40}
+.slide-object[data-type="sequence"] .seq-flow-window{z-index:10}
+.slide-object[data-type="sequence"] .seq-controls{z-index:60}
+/* Resize grips live in a dedicated overlay so captions and controls cannot cover them. */
+.inner-handles-layer{position:absolute;inset:0;z-index:9999;pointer-events:none;overflow:visible}
+.inner-resize-handle{position:absolute;z-index:1;width:14px;height:14px;transform:translate(-50%,-50%);border:1.5px solid #276fe0;background:#fff;border-radius:4px;box-shadow:0 1px 5px #17243b66;display:block;touch-action:none;pointer-events:auto}
+.inner-resize-handle.nw,.inner-resize-handle.n,.inner-resize-handle.ne,.inner-resize-handle.e,.inner-resize-handle.se,.inner-resize-handle.s,.inner-resize-handle.sw,.inner-resize-handle.w{cursor:nwse-resize}
+.inner-resize-handle.n,.inner-resize-handle.s{cursor:ns-resize}
+.inner-resize-handle.e,.inner-resize-handle.w{cursor:ew-resize}
+.inner-resize-handle.ne,.inner-resize-handle.sw{cursor:nesw-resize}
+.visual-card{position:absolute;inset:0;display:block;overflow:visible}
+.visual-card>.inner-clip{inset:1px}
+.visual-head{position:absolute;display:flex;align-items:center;justify-content:space-between;padding:0 9px;background:#fbfdff;border-bottom:1px solid #e4ebf5;color:#53647b;font-weight:700;font-size:calc(10px * var(--part-scale,1));z-index:30;overflow:hidden}
+.pascal-graph-part{position:absolute;z-index:5;display:block;overflow:visible}
+.pascal-svg{width:100%;height:100%;display:block;overflow:visible;touch-action:none}
+.pascal-sum-label{position:absolute;display:flex;align-items:center;justify-content:flex-end;padding:2px 5px;background:transparent;color:#c47b1c;font-size:calc(1.2cqw * var(--part-scale,1));font-weight:800;white-space:nowrap;z-index:25;overflow:hidden}
+.p-controls{position:absolute;display:flex;align-items:center;gap:5px;padding:0 7px;border-top:1px solid #e4ebf5;background:#fbfdff;font-size:calc(9px * var(--part-scale,1));color:#667891;z-index:35;overflow:hidden}
+.p-controls button,.seq-controls button{border:1px solid #ccd8e7;background:white;color:#283750;border-radius:5px;padding:3px 7px;font-size:inherit;white-space:nowrap}
+.p-controls .sum{margin-left:auto;font-weight:700;color:#bf7215;white-space:nowrap}
+.sequence-card{position:absolute;inset:0;display:block;overflow:visible;background:#fbfdff;border:1px solid #d8e2ef;border-radius:10px;color:#19253a}
+.sequence-card>.inner-clip{inset:1px}
+.seq-title,.seq-subtitle,.seq-equation,.seq-flow-window,.seq-controls{position:absolute;box-sizing:border-box}
+.seq-title{display:flex;align-items:center;padding:0 12px;background:#fbfdff;font-weight:800;font-size:calc(1.45cqw * var(--part-scale,1));z-index:30;overflow:hidden}
+.seq-subtitle{display:flex;align-items:center;padding:0 12px;background:#fbfdff;color:#718098;font-size:calc(.88cqw * var(--part-scale,1));z-index:30;overflow:hidden}
+.seq-equation{display:flex;align-items:center;justify-content:center;gap:calc(.55cqw * var(--part-scale,1));padding:0 calc(1cqw * var(--part-scale,1));color:#52647d;font-size:calc(1.35cqw * var(--part-scale,1));white-space:nowrap;overflow:hidden;z-index:20}
+.seq-equation strong{color:#187447;font-size:1.5em}
+.seq-flow-window{display:flex;justify-content:center;align-items:center;width:auto;overflow:hidden;padding:calc(.5cqw * var(--part-scale,1)) 0;z-index:10}
+.seq-flow-track{flex:0 0 auto;display:flex;align-items:center;gap:calc(.7cqw * var(--part-scale,1));width:max-content;padding:0 calc(1cqw * var(--part-scale,1));transition:transform .48s cubic-bezier(.2,.75,.2,1);will-change:transform}
+.seq-term{flex:0 0 auto;min-width:calc(5.8cqw * var(--part-scale,1));padding:calc(.85cqw * var(--part-scale,1)) calc(.9cqw * var(--part-scale,1));background:#edf4ff;border:1px solid #c9daf4;border-radius:9px;text-align:center;font-size:calc(1.65cqw * var(--part-scale,1));font-weight:750;color:#203451;transition:background .2s,border-color .2s,transform .2s}
+.seq-term .term-label{display:block;font-size:calc(.72cqw * var(--part-scale,1));color:#6d7f98;font-weight:600;margin-bottom:3px}
+.seq-controls{display:flex;align-items:center;gap:5px;padding:6px 9px;border-top:1px solid #e4ebf5;background:#fbfdff;font-size:calc(9px * var(--part-scale,1));color:#65768d;z-index:35;overflow:hidden}
+.seq-controls input{width:45px;padding:2px 4px;border:1px solid #ccd8e7;border-radius:4px;font-size:inherit}
+.seq-controls .seq-status{margin-left:auto;white-space:nowrap}
+.presenting .slide-object,.presenting .slide-object.selected,.presenting .slide-object.inner-editing{outline:none!important;box-shadow:none!important}
+.presenting .object-grip,.presenting .resize-handle,.presenting .inner-resize-handle{display:none!important}
+.presenting .inner-part{outline:none!important;cursor:default!important}
+.inner-resize-handle.nw{left:1px;top:1px}.inner-resize-handle.n{top:1px}.inner-resize-handle.ne{right:1px;top:1px}.inner-resize-handle.e{right:1px}.inner-resize-handle.se{right:1px;bottom:1px}.inner-resize-handle.s{bottom:1px}.inner-resize-handle.sw{left:1px;bottom:1px}.inner-resize-handle.w{left:1px}
+
+/* v0.8: whole-object drag surface when no inner item is selected */
+.object-grip{display:none!important}
+.slide-object:not(.inner-editing){cursor:grab}
+.slide-object:not(.inner-editing) .inner-part{cursor:grab}
+/* Pascal diagram begins flush at the card top; its graph clips its own overflow. */
+.pascal-card>.inner-clip{inset:0;overflow:hidden}
+.pascal-card .visual-head{top:0;left:0;margin:0;padding:5px 12px 4px;align-items:center;line-height:1.35;background:#fbfdff;z-index:40;overflow:hidden;clip-path:inset(0)}
+.pascal-card .visual-head{font-size:11px}
+.pascal-card .visual-head .sub{font-size:10px}
+.pascal-card .p-controls{font-size:10px;gap:6px}
+.pascal-card .p-controls button{font-size:10px;padding:4px 8px}
+.pascal-graph-part{overflow:visible!important;clip-path:none!important}
+.pascal-graph-part .pascal-svg{overflow:visible!important}
+.pascal-sum-label.active,.seq-equation.active,.seq-flow-window.active{overflow:visible}
+/* Sequence equation is an independently resizable text region; title/subtitle/controls remain fixed. */
+.seq-equation{cursor:grab}
+.sequence-card .seq-title{font-size:clamp(4px,calc(var(--seq-unit)*1.62*var(--part-scale,1)),28px)}
+.sequence-card .seq-subtitle{font-size:clamp(4px,calc(var(--seq-unit)*.96*var(--part-scale,1)),17px)}
+.sequence-card .seq-controls{font-size:clamp(4px,calc(var(--seq-unit)*1.02),15px)}
+.sequence-card .seq-controls button{font-size:clamp(4px,calc(var(--seq-unit)*.98),14px);padding:calc(var(--seq-unit)*.4) calc(var(--seq-unit)*.85)}
+/* Keep every glyph and spacing dimension tied to the inner region's scale. */
+.sequence-card .seq-equation{font-size:clamp(4px,calc(var(--seq-unit)*1.35*var(--part-scale,1)),100px);gap:calc(var(--seq-unit)*.55*var(--part-scale,1));padding:0 calc(var(--seq-unit)*var(--part-scale,1))}
+.sequence-card .seq-equation strong{font-size:1.5em}
+.sequence-card .seq-flow-window{padding:calc(var(--seq-unit)*.5*var(--part-scale,1)) 0}
+.sequence-card .seq-flow-track{gap:calc(var(--seq-unit)*.7*var(--part-scale,1));padding:0 calc(var(--seq-unit)*var(--part-scale,1))}
+.sequence-card .seq-term{min-width:calc(var(--seq-unit)*5.8*var(--part-scale,1));padding:calc(var(--seq-unit)*.85*var(--part-scale,1)) calc(var(--seq-unit)*.9*var(--part-scale,1));font-size:clamp(4px,calc(var(--seq-unit)*1.65*var(--part-scale,1)),120px);border-radius:calc(var(--seq-unit)*1.1*var(--part-scale,1))}
+.sequence-card .seq-term .term-label{font-size:clamp(3px,calc(var(--seq-unit)*.72*var(--part-scale,1)),36px);margin-bottom:calc(var(--seq-unit)*.35*var(--part-scale,1))}
+/* v0.18: distinguish the operands that are being added from the newly generated term. */
+.sequence-card{--seq-accent:#187447}
+
+/* v0.24: larger Fibonacci values, one-row auto-fit, no internal scrolling.
+   Dragging the content bubbles to the outer slide object and moves the whole strip. */
+.slide-object[data-type="fibstrip"]{container-type:size;container-name:fibstrip;}
+.slide-object[data-type="fibstrip"] .resize-handle{z-index:20;width:15px;height:15px;}
+.fib-strip-card{position:absolute;inset:0;width:100%;height:100%;display:flex;align-items:stretch;justify-content:center;overflow:hidden;background:transparent;}
+.fib-strip-viewport{position:relative;flex:1 1 auto;min-width:0;min-height:0;width:100%;height:100%;overflow:hidden;display:block;touch-action:none;overscroll-behavior:contain;}
+.fib-strip-grid{position:absolute;left:50%;top:50%;flex:0 0 auto;width:max-content;min-width:max-content;height:max-content;box-sizing:border-box;display:flex;flex-flow:row nowrap;align-items:center;justify-content:flex-start;gap:clamp(2px,.55cqw,10px);padding:clamp(3px,.55cqh,9px) clamp(3px,.55cqw,10px);overflow:visible;transform:translate(-50%,-50%) scale(1);transform-origin:center center;}
+.fib-strip-term{flex:0 0 auto;width:max-content;min-width:2.05em;max-width:none;height:auto;min-height:0;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(1px,.22cqw,4px);padding:clamp(3px,.42cqw,8px) clamp(3px,.5cqw,10px);border:1px solid #d3deec;border-radius:clamp(5px,.8cqw,13px);background:#f3f6fb;color:#203451;line-height:1.05;overflow:visible;white-space:nowrap;transition:background .16s,border-color .16s,transform .16s,box-shadow .16s;}
+.fib-strip-index{font-size:clamp(7px,min(1.55cqw,2.5cqh),18px);font-weight:650;color:#71829a;white-space:nowrap;line-height:1.05;}
+.fib-strip-index sub{font-size:.8em;}
+.fib-strip-value{font-size:clamp(12px,min(4.8cqw,7cqh),64px);font-weight:850;white-space:nowrap;max-width:none;overflow:visible;line-height:1.05;}
+.fib-strip-term.linked-match{background:#f0eaff;border:2px solid var(--fib-accent,#8b6bd6);color:var(--fib-accent,#8b6bd6);box-shadow:0 0 0 2px color-mix(in srgb,var(--fib-accent,#8b6bd6) 18%,transparent);transform:translateY(-.08em);}
+.fib-strip-term.linked-match .fib-strip-index{color:var(--fib-accent,#8b6bd6);}
+.pascal-sum-value{font-size:1.55em;line-height:1;color:var(--linked-fib-accent,#8b6bd6);margin-left:.12em;font-weight:900;}
+.sequence-card .seq-equation .sum-input{display:inline-block;color:#a85c12;background:#fff1d9;border:1px solid #f3d19a;border-radius:.25em;padding:.02em .22em;font-weight:800}
+.sequence-card .seq-term.adding-input{background:#fff1d9;border-color:#e9bd75;color:#92500b;box-shadow:inset 0 0 0 1px #f7dfb6}
+.sequence-card .seq-term.newest{background:#e8f8f1;border-color:var(--seq-accent);color:var(--seq-accent)}
+.sequence-card .seq-equation strong{color:var(--seq-accent)}
+.sequence-card .seq-term.linked-match{background:#f0eaff;border:2px solid var(--seq-accent);color:var(--seq-accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--seq-accent) 18%,transparent);transform:translateY(-2px)}
+.multi-batch-panel{display:grid;gap:9px}
+.multi-batch-panel .batch-row{display:flex;align-items:center;gap:8px}
+.multi-batch-panel .batch-row input[type=number]{width:92px}
+.multi-batch-panel .batch-row input[type=color]{width:42px;height:32px;padding:2px}
+.multi-batch-panel .hint{margin:0}
+
+/* v0.10: give Pascal header text breathing room; keep the sum annotation see-through. */
+.pascal-card .visual-head{padding:5px 12px 4px;align-items:center;line-height:1.35;box-sizing:border-box}
+.pascal-card .visual-head>span{min-width:0}
+.pascal-card .pascal-sum-label{background:transparent!important}
+
+/* v0.15: Pascal diagonals render outside the inner graph selection box; the card viewport remains the clip boundary. */
+.pascal-card>.inner-clip{overflow:hidden;isolation:isolate}
+.pascal-card .pascal-graph-part,.pascal-card .pascal-graph-part.active{overflow:visible!important;clip-path:none!important;contain:none}
+.pascal-card .pascal-graph-part .pascal-svg{overflow:visible!important}
+/* v0.15: make the embedded 3D view occupy the full card body instead of collapsing its flex child. */
+.pyramid-card{position:absolute;inset:0;display:flex!important;flex-direction:column;overflow:hidden!important}
+.pyramid-card>.visual-head{position:relative;inset:auto;flex:0 0 32px;width:100%}
+.pyramid-card>.pyramid-body{position:relative;display:block;flex:1 1 auto;width:100%;height:0;min-height:0;padding:0!important;overflow:hidden}
+.pyramid-card .pyramid-frame{display:block;width:100%;height:100%;min-height:100%;border:0;background:#fff}
+/* Undo/redo buttons have a clear unavailable state. */
+#undoBtn:disabled,#redoBtn:disabled{opacity:.38;cursor:not-allowed}
+/* v0.26: fixed essential toolbar controls with a separately scrollable tools strip. */
+.toolbar{overflow:hidden;gap:8px;min-width:0}
+.toolbar-fixed{display:flex;align-items:center;gap:4px;flex:0 0 auto;white-space:nowrap}
+.toolbar-fixed .btn{width:34px;min-width:34px;height:32px;padding:0;display:grid;place-items:center;font-size:17px;line-height:1;border-radius:8px}
+.toolbar-scroll{display:flex;align-items:center;gap:7px;min-width:0;flex:1 1 auto;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:thin;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;padding:2px 1px}
+.toolbar-scroll .tool-label{flex:0 0 auto}
+.toolbar-scroll .btn{flex:0 0 auto}
+@media(max-width:760px){.toolbar{gap:5px;padding:0 6px}.toolbar-fixed{gap:3px}.toolbar-fixed .btn{width:30px;min-width:30px;height:30px;font-size:16px}.toolbar-scroll{gap:5px}.toolbar-scroll .btn{padding:6px 7px;font-size:10px}}
+.external-card{position:absolute;inset:0;display:flex!important;flex-direction:column;overflow:hidden!important;border:1px solid #d8e2ef;border-radius:10px;background:#fff;color:#18243a}
+.external-card>.visual-head{position:relative;inset:auto;flex:0 0 32px;width:100%;gap:8px}
+.external-card .external-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.external-card>.external-body{position:relative;display:block;flex:1 1 auto;width:100%;height:0;min-height:0;padding:0!important;overflow:hidden}
+.external-card .external-frame{display:block;width:100%;height:100%;min-height:100%;border:0;background:#fff}
+.external-reload{font-size:9px!important;padding:3px 7px!important;line-height:1.2;white-space:nowrap;flex:0 0 auto}
+
+/* v0.25: embedded interactive iframe remains mounted through editor re-renders. */
+.persistent-iframe-object{overflow:visible}
+.pyramid-card .visual-head{position:relative}
+.pyramid-reload{font-size:9px!important;padding:3px 7px!important;line-height:1.2;white-space:nowrap}
+.pyramid-frame{display:block}
+.shape-svg{display:block;width:100%;height:100%;overflow:visible;pointer-events:none}
+
+
+/* v0.16: globally configurable presentation slide number and navigation visibility. */
+.slide-number-overlay{position:absolute;z-index:10000;pointer-events:none;font-family:Inter,"Noto Sans JP",sans-serif;font-weight:700;line-height:1;white-space:nowrap;text-shadow:0 1px 2px #ffffff35;padding:.35em .45em}
+.slide-number-overlay.top-left{top:2.1%;left:2.1%}.slide-number-overlay.top-right{top:2.1%;right:2.1%}
+.slide-number-overlay.bottom-left{bottom:2.1%;left:2.1%}.slide-number-overlay.bottom-right{bottom:2.1%;right:2.1%}
+.present-nav.hide-arrows #presentPrev,.present-nav.hide-arrows #presentNext{display:none!important}
+.present-counter{display:none!important}
+.setting-check{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:12px;color:var(--text)}
+.setting-check input{width:16px;height:16px;accent-color:var(--accent)}
+.presentation-settings{border-bottom:1px solid var(--border);padding-bottom:14px}
+
+/* v0.24: simple fixed Fibonacci strip linked to Pascal line sums. */
+#rangeSelectBtn.active{background:#77a8ff;color:#0b1422;border-color:#77a8ff}
+.slide.range-select-mode{touch-action:none}
+.slide-object.multi-selected{outline:2px dashed #5795ff;outline-offset:2px}
+.selection-marquee{position:absolute;z-index:99980;border:1.5px solid #3479e8;background:#5795ff22;pointer-events:none}
+.multi-selection-box{position:absolute;z-index:99990;border:2px solid #3479e8;background:#5795ff08;touch-action:none;cursor:move}
+.multi-resize-handle{position:absolute;width:16px;height:16px;border:2px solid #276fe0;background:#fff;border-radius:4px;box-shadow:0 1px 5px #17243b66;transform:translate(-50%,-50%);touch-action:none;z-index:2}
+.multi-resize-handle.nw{left:0;top:0}.multi-resize-handle.n{left:50%;top:0}.multi-resize-handle.ne{left:100%;top:0}.multi-resize-handle.e{left:100%;top:50%}.multi-resize-handle.se{left:100%;top:100%}.multi-resize-handle.s{left:50%;top:100%}.multi-resize-handle.sw{left:0;top:100%}.multi-resize-handle.w{left:0;top:50%}
+.multi-resize-handle.nw,.multi-resize-handle.se{cursor:nwse-resize}
+.multi-resize-handle.ne,.multi-resize-handle.sw{cursor:nesw-resize}
+.multi-resize-handle.n,.multi-resize-handle.s{cursor:ns-resize}
+.multi-resize-handle.e,.multi-resize-handle.w{cursor:ew-resize}
+.multi-selection-hint{font-size:11px;line-height:1.7;color:#a9c8ff;padding:10px;background:#172944;border-radius:8px;margin:10px 0}
+
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="topbar">
+    <div class="brand"><div class="logo">Σ</div><div><strong>トリボナッチ</strong><small>TRIBONACCI PRESENTATION · v0.26</small></div></div>
+    <div class="top-actions edit-only">
+      <button class="btn primary" id="addSlide">＋ スライド</button>
+      <button class="btn" id="saveJson">データ書き出し</button>
+      <button class="btn" id="loadJson">読み込み</button>
+      <input type="file" id="jsonInput" accept="application/json,.json" hidden>
+    </div>
+    <div class="top-spacer"></div>
+    <span class="status" id="saveStatus">この端末に自動保存</span>
+    <button class="btn" id="presentBtn">▶ 発表</button>
+  </header>
+  <main class="workspace">
+    <aside class="sidebar left">
+      <div class="side-head"><h3>スライド</h3><span class="pill" id="slideCount">1 枚</span></div>
+      <div class="slide-list" id="slideList"></div>
+      <div class="left-footer"><button class="btn small" id="duplicateSlide">複製</button><button class="btn small danger" id="deleteSlide">削除</button><button class="btn small" id="moveSlideUp">↑ 上へ</button><button class="btn small" id="moveSlideDown">↓ 下へ</button></div>
+    </aside>
+    <section class="center">
+      <div class="toolbar edit-only">
+        <div class="toolbar-fixed" role="toolbar" aria-label="固定編集操作">
+          <button class="btn" id="rangeSelectBtn" type="button" aria-pressed="false" aria-label="範囲選択" title="範囲選択：ドラッグで複数要素を囲む">▱</button>
+          <button class="btn" id="copyElements" type="button" aria-label="コピー" title="コピー（Ctrl/⌘+C）">⧉</button>
+          <button class="btn" id="cutElements" type="button" aria-label="切り取り" title="切り取り（Ctrl/⌘+X）">✂</button>
+          <button class="btn" id="pasteElements" type="button" aria-label="貼り付け" title="貼り付け（Ctrl/⌘+V）">▣</button>
+          <button class="btn" id="undoBtn" type="button" disabled aria-label="元に戻す" title="元に戻す（Ctrl/⌘+Z）">↶</button>
+          <button class="btn" id="redoBtn" type="button" disabled aria-label="やり直す" title="やり直す（Ctrl/⌘+Shift+Z）">↷</button>
+        </div>
+        <div class="toolbar-scroll" role="toolbar" aria-label="要素追加・その他の操作">
+          <span class="tool-label">追加</span>
+          <button class="btn" id="addText">T テキスト</button>
+          <button class="btn" id="addImage">▧ 画像</button>
+          <button class="btn" id="addFormula">∑ 数式</button>
+          <button class="btn" id="addPascal">△ パスカル図</button>
+          <button class="btn" id="addFib">＋ フィボナッチ</button>
+          <button class="btn" id="addTribonacci">＋ トリボナッチ</button>
+          <button class="btn" id="addPyramid">◇ 三角錐</button>
+          <button class="btn" id="addExternal">↗ 外部図</button>
+          <button class="btn" id="addRect">▭ 長方形</button>
+          <button class="btn" id="addEllipse">○ 楕円</button>
+          <button class="btn" id="addTriangle">△ 三角形</button>
+          <span class="tool-label">画像出力</span>
+          <button class="btn" id="exportCurrentPng">このスライド PNG</button>
+          <button class="btn" id="exportAllPng">全スライド ZIP</button>
+        </div>
+        <input type="file" id="imageInput" accept="image/*" hidden>
+      </div>
+      <div class="stage-wrap" id="stageWrap"><div class="slide" id="slideCanvas"></div>
+        <nav class="present-nav" id="presentNav" aria-label="発表スライド操作">
+          <button type="button" id="presentPrev" aria-label="前のスライド" title="前のスライド">‹</button>
+          <div class="present-counter" id="presentCounter" aria-live="polite">1 / 1</div>
+          <button type="button" id="presentNext" aria-label="次のスライド" title="次のスライド">›</button>
+        </nav>
+      </div>
+    </section>
+    <aside class="sidebar right" id="inspector">
+      <div class="side-head"><h3>編集・設定</h3><span class="pill" id="selectionType">未選択</span></div>
+      <div class="right-content" id="inspectorContent"><div class="empty-inspector">スライド上の要素を選択すると、内容や配置を編集できます。<br><br>テキストボックスはドラッグで移動し、ダブルクリックで入力できます。要素の空白部分や固定テキストの領域もドラッグして移動できます。選択後に表示される8個のハンドルで拡大縮小できます。</div></div>
+    </aside>
+    <nav class="mobile-tabs edit-only"><button data-tab="slides">☷ 一覧</button><button class="active" data-tab="canvas">▣ スライド</button><button data-tab="settings">⚙ 設定</button></nav>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<div class="modal-backdrop" id="formulaModal"><div class="modal"><h3>数式を入力</h3><p>LaTeX形式で入力します。例：\sum_{k=0}^{n} \binom{n}{k} = 2^n</p><div class="field"><label>LaTeXコード（数式モードの中身）</label><textarea id="formulaInput" spellcheck="false">T_n=T_{n-1}+T_{n-2}+T_{n-3}</textarea></div><div class="formula-preview" id="formulaPreview">\(T_n=T_{n-1}+T_{n-2}+T_{n-3}\)</div><div class="modal-actions"><button class="btn" id="formulaCancel">キャンセル</button><button class="btn primary" id="formulaInsert">挿入する</button></div></div></div>
+<div class="modal-backdrop" id="externalModal"><div class="modal"><h3>外部インタラクティブ図を追加</h3><p>表示したいWebページのURLを指定します。HTTPまたはHTTPSのリンクを入力してください。</p><div class="field"><label>表示名</label><input id="externalTitleInput" type="text" value="外部インタラクティブ図" placeholder="例：3Dグラフ"></div><div class="field"><label>WebサイトのURL</label><input id="externalUrlInput" type="url" inputmode="url" placeholder="https://example.com/interactive" autocomplete="url"></div><div class="hint">サイト側がiframeでの埋め込みを禁止している場合、スライド内には表示できません。その場合は別タブで開けます。</div><div class="modal-actions"><button class="btn" id="externalCancel">キャンセル</button><button class="btn primary" id="externalInsert">追加する</button></div></div></div>
+<script>
+(() => {
+'use strict';
+const STORE='tribonacci-slide-lab-v1';
+const $=id=>document.getElementById(id);
+const deep=o=>JSON.parse(JSON.stringify(o));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+let deck={slides:[
+ {id:uid(),name:'タイトル',notes:'',objects:[
+  {id:uid(),type:'text',x:7,y:17,w:86,h:21,text:'トリボナッチ数列',fontSize:4.5,bold:true,color:'#17243b',align:'left'},
+  {id:uid(),type:'text',x:7,y:43,w:82,h:15,text:'前の3項を足すと、次の項が生まれる。\nパスカルの三角形から数列の構造を見てみよう。',fontSize:2.25,color:'#52647d',align:'left'},
+  {id:uid(),type:'text',x:7,y:80,w:86,h:7,text:'MATHEMATICS  /  SEQUENCE EXPLORATION',fontSize:1.15,color:'#8a9ab0',align:'left'}]},
+ {id:uid(),name:'フィボナッチ数列',notes:'',objects:[
+  {id:uid(),type:'text',x:6,y:5,w:88,h:10,text:'01  フィボナッチ数列',fontSize:2.8,bold:true,color:'#17243b'},
+  {id:uid(),type:'text',x:7,y:19,w:86,h:10,text:'直前の2項を足すことで、次の項が決まる数列。',fontSize:1.7,color:'#5a6b82'},
+  {id:uid(),type:'formula',x:12,y:30,w:76,h:17,tex:'F_0=0,\quad F_1=1,\quad F_n=F_{n-1}+F_{n-2}\;(n\geq2)'},
+  {id:uid(),type:'sequence',kind:'fib',x:8,y:52,w:84,h:39,terms:9,seeds:[0,1],delay:0,duration:8}
+ ]},
+ {id:uid(),name:'パスカルの三角形',notes:'',objects:[
+  {id:uid(),type:'text',x:6,y:4,w:88,h:9,text:'02  パスカルの三角形とフィボナッチ数列',fontSize:2.55,bold:true,color:'#17243b'},
+  {id:uid(),type:'text',x:7,y:14,w:86,h:7,text:'係数を斜めの平行線で区切り、それぞれの線上の数を足してみる。',fontSize:1.55,color:'#5a6b82'},
+  {id:uid(),type:'pascal',x:17,y:21,w:66,h:71,rows:7,layout:'classic',animation:'fib',delay:.4,duration:7,step:-1}
+ ]},
+ {id:uid(),name:'トリボナッチ数列',notes:'',objects:[
+  {id:uid(),type:'text',x:6,y:5,w:88,h:10,text:'03  トリボナッチ数列',fontSize:2.8,bold:true,color:'#17243b'},
+  {id:uid(),type:'text',x:7,y:17,w:86,h:9,text:'フィボナッチ数列を「前の3項を足す」規則へ拡張する。',fontSize:1.7,color:'#5a6b82'},
+  {id:uid(),type:'formula',x:8,y:28,w:84,h:18,tex:'T_0=0,\quad T_1=0,\quad T_2=1,\quad T_n=T_{n-1}+T_{n-2}+T_{n-3}\;(n\geq3)'},
+  {id:uid(),type:'sequence',kind:'trib',x:8,y:51,w:84,h:40,terms:10,seeds:[0,0,1],delay:0,duration:9}
+ ]},
+ {id:uid(),name:'2項から3項へ',notes:'',objects:[
+  {id:uid(),type:'text',x:6,y:5,w:88,h:10,text:'04  何が変わった？',fontSize:2.8,bold:true,color:'#17243b'},
+  {id:uid(),type:'text',x:8,y:22,w:36,h:8,text:'フィボナッチ',fontSize:2,bold:true,color:'#3c71b8',align:'center'},
+  {id:uid(),type:'formula',x:6,y:33,w:40,h:18,tex:'F_n=F_{n-1}+F_{n-2}'},
+  {id:uid(),type:'text',x:56,y:22,w:36,h:8,text:'トリボナッチ',fontSize:2,bold:true,color:'#218b78',align:'center'},
+  {id:uid(),type:'formula',x:51,y:33,w:44,h:18,tex:'T_n=T_{n-1}+T_{n-2}+T_{n-3}'},
+  {id:uid(),type:'text',x:8,y:63,w:84,h:16,text:'使う項が1つ増えることで、数列の増え方も変わる。\n初期値と漸化式の両方が、数列を決める。',fontSize:1.85,color:'#52647d',align:'center'}
+ ]},
+ {id:uid(),name:'3次元のパスカル図',notes:'',objects:[
+  {id:uid(),type:'text',x:6,y:4,w:88,h:9,text:'05  3次元のパスカルの三角錐',fontSize:2.55,bold:true,color:'#17243b'},
+  {id:uid(),type:'text',x:7,y:14,w:86,h:7,text:'立体表示を回転・拡大し、平面で切ったときの構造を観察する。',fontSize:1.55,color:'#5a6b82'},
+  {id:uid(),type:'pyramid',x:8,y:22,w:84,h:68}
+ ]}
+],active:0};
+let selected=null,selectedIds=[],rangeSelectMode=false,marqueeDrag=null,groupGesture=null,ignoreClickAfterMarquee=false,drag=null,selectedPart=null,partDrag=null,present=false,modalTarget=null,animTimers=new Map(),saveTimer=null,lastInnerTap=null,lastTextTap=null,presentTouchStart=null,sequenceRenderers=new Map();
+let objectClipboard=[],pasteSerial=0;
+const PYRAMID_URL='https://springsub.github.io/pascal-pyramid2/';
+function uid(){return 'o'+Math.random().toString(36).slice(2,10)}
+function current(){return deck.slides[deck.active]}
+function objById(id){return current().objects.find(o=>o.id===id)}
+function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1900)}
+let undoStack=[],redoStack=[],historySnapshot='';
+const HISTORY_LIMIT=100;
+function updateHistoryButtons(){const u=$('undoBtn'),r=$('redoBtn');if(u)u.disabled=undoStack.length===0;if(r)r.disabled=redoStack.length===0;}
+function persistDeckNow(){clearTimeout(saveTimer);try{localStorage.setItem(STORE,JSON.stringify(deck));$('saveStatus').textContent='保存済み';}catch(e){$('saveStatus').textContent='保存できません';}}
+function initHistory(){undoStack=[];redoStack=[];historySnapshot=JSON.stringify(deck);updateHistoryButtons();}
+function save(){
+  const snapshot=JSON.stringify(deck);
+  if(historySnapshot && snapshot!==historySnapshot){undoStack.push(historySnapshot);if(undoStack.length>HISTORY_LIMIT)undoStack.shift();redoStack=[];}
+  historySnapshot=snapshot;updateHistoryButtons();clearTimeout(saveTimer);$('saveStatus').textContent='保存中…';
+  saveTimer=setTimeout(()=>{try{localStorage.setItem(STORE,snapshot);$('saveStatus').textContent='保存済み';}catch(e){$('saveStatus').textContent='保存できません';}},220);
+}
+function restoreHistorySnapshot(snapshot){
+  clearTimeout(saveTimer);deck=JSON.parse(snapshot);historySnapshot=JSON.stringify(deck);
+  selected=null;selectedIds=[];selectedPart=null;drag=null;partDrag=null;groupGesture=null;marqueeDrag=null;lastInnerTap=null;lastTextTap=null;
+  persistDeckNow();render();updateHistoryButtons();
+}
+function undoEdit(){if(!undoStack.length)return;redoStack.push(JSON.stringify(deck));const previous=undoStack.pop();restoreHistorySnapshot(previous);toast('編集を元に戻しました');}
+function redoEdit(){if(!redoStack.length)return;undoStack.push(JSON.stringify(deck));const next=redoStack.pop();restoreHistorySnapshot(next);toast('編集をやり直しました');}
+
+function migrateLinkedFibStrips(){
+  for(const slide of deck.slides||[]){
+    const objects=slide.objects||[];
+    for(const pascal of objects.filter(o=>o.type==='pascal'&&o.linkedSequenceId)){
+      const linked=objects.find(o=>o.id===pascal.linkedSequenceId);
+      if(linked&&linked.type==='sequence'&&linked.kind==='fib'){
+        linked.type='fibstrip';
+        linked.terms=clamp(Number(linked.terms)||10,2,50);
+        linked.seeds=[0,1];
+        linked.linkedPascalId=pascal.id;
+        linked.linkedHighlightIndex=Number(linked.linkedHighlightIndex??-1);
+        delete linked.parts;delete linked.delay;delete linked.duration;delete linked.sequenceStep;delete linked.kind;
+      }
+    }
+  }
+}
+function loadLocal(){try{const s=localStorage.getItem(STORE);if(s){const d=JSON.parse(s);if(d?.slides?.length)deck=d;}}catch(e){} migrateLinkedFibStrips();}
+function migrateInnerDefaults(){
+  for(const slide of deck.slides||[])for(const o of slide.objects||[]){
+    const p=o.parts||{};
+    if(o.type==='pascal'&&p.sum&&p.sum.x===68&&p.sum.y===14&&p.sum.w===28&&p.sum.h===8){p.sum={x:76,y:14,w:12,h:6};}
+    if(o.type==='sequence'&&p.equation&&p.equation.x===2&&p.equation.y===25&&p.equation.w===96&&p.equation.h===24){p.equation={x:33,y:30,w:34,h:13};}
+    if(o.type==='sequence'&&p.equation&&p.equation.x===12&&p.equation.y===28&&p.equation.w===76&&p.equation.h===17){p.equation={x:33,y:30,w:34,h:13};}
+  }
+}
+function addObj(o){o.id=o.id||uid();current().objects.push(o);selected=o.id;selectedIds=[o.id];render();save();return o}
+function selectedObjectIds(){
+  const ids=selectedIds.length?selectedIds:(selected?[selected]:[]);
+  return current().objects.filter(o=>ids.includes(o.id)).map(o=>o.id);
+}
+function copySelectedObjects(cut=false){
+  const ids=selectedObjectIds();if(!ids.length){toast('コピーする要素を選択してください');return;}
+  const idSet=new Set(ids);objectClipboard=current().objects.filter(o=>idSet.has(o.id)).map(o=>deep(o));pasteSerial=0;
+  if(cut){current().objects=current().objects.filter(o=>!idSet.has(o.id));selected=null;selectedIds=[];selectedPart=null;render();save();toast(`${ids.length} 個の要素を切り取りました`);}
+  else toast(`${ids.length} 個の要素をコピーしました。別スライドにも貼り付けできます`);
+}
+function pasteObjects(){
+  if(!objectClipboard.length){toast('先に要素をコピーまたは切り取ってください');return;}
+  const copies=deep(objectClipboard),idMap=new Map(copies.map(o=>[o.id,uid()]));
+  pasteSerial++;
+  const offset=Math.min(3+((pasteSerial-1)%6)*1.5,10);
+  copies.forEach(o=>{
+    const oldId=o.id;o.id=idMap.get(oldId);o.x=clamp(Number(o.x||0)+offset,0,100-Number(o.w||3));o.y=clamp(Number(o.y||0)+offset,0,100-Number(o.h||3));
+    if(o.linkedSequenceId){if(idMap.has(o.linkedSequenceId))o.linkedSequenceId=idMap.get(o.linkedSequenceId);else delete o.linkedSequenceId;}
+    if(o.linkedPascalId){if(idMap.has(o.linkedPascalId))o.linkedPascalId=idMap.get(o.linkedPascalId);else{delete o.linkedPascalId;delete o.linkedHighlightIndex;}}
+  });
+  current().objects.push(...copies);selectedIds=copies.map(o=>o.id);selected=selectedIds[0]||null;selectedPart=null;if(rangeSelectMode){rangeSelectMode=false;const rb=$('rangeSelectBtn');if(rb){rb.classList.remove('active');rb.setAttribute('aria-pressed','false');rb.textContent='▱';}$('slideCanvas')?.classList.remove('range-select-mode');}render();save();toast(`${copies.length} 個の要素を貼り付けました`);
+}
+function normalizeEmbedUrl(raw){
+  try{const u=new URL(String(raw||'').trim());if(u.protocol!=='https:'&&u.protocol!=='http:')return '';return u.href;}catch(_){return '';}
+}
+function externalFrameById(id){return [...document.querySelectorAll('iframe[data-owner-id]')].find(f=>f.dataset.ownerId===id)||null;}
+function reloadExternalFrame(id){
+  const frame=externalFrameById(id);
+  if(!frame){toast('外部図を表示してから更新してください');return;}
+  const src=normalizeEmbedUrl(frame.dataset.src||frame.src);if(!src){toast('有効なHTTP/HTTPS URLを設定してください');return;}
+  frame.src='about:blank';window.setTimeout(()=>{frame.src=src;},90);toast('外部ページを再読み込みしています…');
+}
+function openExternalFrame(id){
+  const frame=externalFrameById(id);const src=normalizeEmbedUrl(frame?.dataset.src||frame?.src);
+  const o=current().objects.find(v=>v.id===id);const url=src||normalizeEmbedUrl(o?.url||(o?.type==='pyramid'?PYRAMID_URL:''));
+  if(!url){toast('有効なURLが設定されていません');return;}window.open(url,'_blank','noopener');
+}
+function baseText(text='テキストを入力',x=8,y=10,w=50,h=15){return {id:uid(),type:'text',x,y,w,h,text,fontSize:2.2,bold:false,color:'#17243b',align:'left'}}
+function render(){renderList();renderSlide();renderInspector();$('slideCount').textContent=deck.slides.length+' 枚';}
+function renderList(){const list=$('slideList');list.innerHTML='';deck.slides.forEach((s,i)=>{const b=document.createElement('button');b.className='slide-thumb'+(i===deck.active?' active':'');b.innerHTML=`<div class="thumb-preview"><b>${escapeHtml(s.name||'スライド '+(i+1))}</b><div class="mini-line"></div><div class="mini-line" style="width:38%"></div><div style="position:absolute;right:7px;bottom:6px;color:#a2b1c6;font-size:8px">${s.objects.length} 要素${s.notes?.trim()?' · ノートあり':''}</div></div><div class="thumb-caption"><span><span class="slide-no">${String(i+1).padStart(2,'0')}</span>　${escapeHtml(s.name||'無題')}</span><span>⋮</span></div>`;b.addEventListener('click',()=>{deck.active=i;selected=null;selectedIds=[];selectedPart=null;render()});list.appendChild(b)});}
+function renderSlide(target=$('slideCanvas'), slideData=current(), exportMode=false){
+const slide=target;const persistentMode=slide=== $('slideCanvas')&&!exportMode;
+const retainedPyramids=new Map();
+if(persistentMode){
+  [...slide.children].forEach(el=>{
+    if(el.classList.contains('persistent-iframe-object')){retainedPyramids.set(el.dataset.id,el);el.style.display='none';}
+    else el.remove();
+  });
+}else slide.innerHTML='';
+if(slide=== $('slideCanvas'))sequenceRenderers=new Map();slide.classList.toggle('empty',slideData.objects.length===0);
+const editing=!exportMode&&!present;
+slideData.objects.forEach((o,objectIndex)=>{
+  const isExternalFrame=o.type==='pyramid'||o.type==='external';
+  const existingPyramid=persistentMode&&isExternalFrame?retainedPyramids.get(o.id):null;
+  const wrap=existingPyramid||document.createElement('div');
+  wrap._liveObject=o;
+  wrap.className='slide-object'+(persistentMode&&isExternalFrame?' persistent-iframe-object':'')+(!exportMode&&selectedIds.length<=1&&selected===o.id?' selected':'')+(!exportMode&&selectedIds.length>1&&selectedIds.includes(o.id)?' multi-selected':'')+(!exportMode&&!present&&selectedPart?.id===o.id?' inner-editing':'');wrap.dataset.id=o.id;wrap.dataset.type=o.type;wrap.style.left=o.x+'%';wrap.style.top=o.y+'%';wrap.style.width=o.w+'%';wrap.style.height=o.h+'%';wrap.style.zIndex=String(objectIndex+1);wrap.style.display='';
+  if(existingPyramid){
+    const frame=wrap.querySelector('iframe[data-owner-id]');
+    if(frame){const nextUrl=o.type==='pyramid'?PYRAMID_URL:normalizeEmbedUrl(o.url);if(nextUrl)frame.dataset.src=nextUrl;frame.title=o.title|| (o.type==='pyramid'?'パスカルの三角錐':'外部インタラクティブ図');}
+    const titleNode=wrap.querySelector('.external-title');if(titleNode&&o.type==='external')titleNode.textContent=o.title||'外部インタラクティブ図';
+    return;
+  }
+  if(editing){
+    // The entire outer element is the move surface. Interactive controls and
+    // independently draggable inner regions keep their own pointer handling.
+    ['nw','n','ne','e','se','s','sw','w'].forEach(dir=>{const h=document.createElement('div');h.className='resize-handle '+dir;h.title='ドラッグして拡大・縮小';h.addEventListener('pointerdown',e=>startResize(e,wrap._liveObject||o,dir));wrap.appendChild(h)});
+    wrap.addEventListener('pointerdown',e=>{
+      const live=wrap._liveObject||o;
+      if(rangeSelectMode){e.preventDefault();e.stopPropagation();startMarquee(e);return;}
+      if(!(live.type==='text'&&e.target.closest('.text-content')))lastTextTap=null;
+      const inner=e.target.closest('.inner-part');
+      const innerIsSelected=inner && selectedPart?.id===live.id && selectedPart?.key===inner.dataset.innerPart;
+      if(e.target.closest('.resize-handle,button,input,select,textarea,a,iframe'))return;
+      if(innerIsSelected)return; // The selected inner region owns its own move gesture.
+      const textTarget=live.type==='text'?e.target.closest('.text-content'):null;
+      if(textTarget){
+        if(textTarget.isContentEditable)return;
+        const now=Date.now(),prev=lastTextTap;
+        const isDouble=prev&&prev.id===live.id&&prev.el===textTarget&&now-prev.time<560&&Math.hypot(e.clientX-prev.x,e.clientY-prev.y)<28;
+        if(isDouble){lastTextTap=null;if(!rangeSelectMode)textTarget._beginTextEdit?.(e);return;}
+        lastTextTap={id:live.id,el:textTarget,time:now,x:e.clientX,y:e.clientY};
+        startDrag(e,live,false); // Keep click events enabled for the second-click text editor.
+        return;
+      }
+      startDrag(e,live); // Any point on a non-text object moves its outer frame.
+    });
+  }
+  if(o.type==='text'){
+    const t=document.createElement('div');t.className='text-content';t.contentEditable='false';t.spellcheck=false;t.textContent=o.text||'';t.style.fontSize=(o.fontSize||2.2)+'cqw';t.style.fontWeight=o.bold?'800':'400';t.style.color=o.color||'#17243b';t.style.textAlign=o.align||'left';t.style.fontFamily='Noto Sans JP, sans-serif';
+    if(editing){
+      const beginTextEdit=e=>{
+        if(t.isContentEditable)return;
+        e.preventDefault();e.stopPropagation();select(o.id);t.contentEditable='true';
+        const px=e.clientX,py=e.clientY;
+        requestAnimationFrame(()=>{
+          t.focus();let range=null;
+          try{
+            if(document.caretRangeFromPoint)range=document.caretRangeFromPoint(px,py);
+            else if(document.caretPositionFromPoint){const pos=document.caretPositionFromPoint(px,py);if(pos){range=document.createRange();range.setStart(pos.offsetNode,pos.offset);range.collapse(true)}}
+            if(range&&t.contains(range.startContainer)){const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range)}
+            else{const r=document.createRange();r.selectNodeContents(t);r.collapse(false);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r)}
+          }catch(_){t.focus()}
+        });
+      };
+      t._beginTextEdit=beginTextEdit;
+      t.addEventListener('dblclick',e=>{if(!rangeSelectMode)beginTextEdit(e)});
+      t.addEventListener('click',e=>{if(e.detail>=2&&!rangeSelectMode)beginTextEdit(e)});
+      t.addEventListener('pointerdown',e=>{if(t.isContentEditable)e.stopPropagation()});
+      t.addEventListener('input',()=>{o.text=t.innerText;save()});
+      t.addEventListener('blur',()=>{if(t.isContentEditable){o.text=t.innerText;t.contentEditable='false';save()}});
+      t.addEventListener('keydown',e=>{if(e.key==='Escape'&&t.isContentEditable){e.preventDefault();t.blur()}});
+    }
+    wrap.appendChild(t);
+  }
+  else if(o.type==='image'){
+    const viewport=document.createElement('div');viewport.style.cssText='position:absolute;inset:0;overflow:hidden;display:flex;align-items:center;justify-content:center;';const im=document.createElement('img');im.className='image-content';im.src=o.src;im.alt=o.alt||'添付画像';im.style.objectFit=o.fit||'contain';if(editing)im.addEventListener('click',()=>select(o.id));viewport.appendChild(im);wrap.appendChild(viewport);
+  }
+  else if(o.type==='formula'){
+    const f=document.createElement('div');f.className='formula-content';
+    f.style.fontSize=(Number(o.fontSize)||2.2)+'cqw';f.style.color=o.color||'#162137';
+    f.innerHTML='\\['+escapeTex(o.tex||'a+b')+'\\]';wrap.appendChild(f);
+  }
+  else if(o.type==='pascal'){wrap.appendChild(buildPascal(o,editing,slideData));}
+  else if(o.type==='sequence'){wrap.appendChild(buildSequence(o,editing));}
+  else if(o.type==='fibstrip'){wrap.appendChild(buildFibStrip(o,!exportMode&&slide=== $('slideCanvas')));}
+  else if(o.type==='pyramid'){
+    const card=document.createElement('div');card.className='visual-card pyramid-card';
+    if(exportMode){card.innerHTML=`<div class="visual-head"><span>パスカルの三角錐</span><span class="sub">3D図</span></div><div class="visual-body"><div class="pyramid-empty"><div><b>3Dパスカル図</b><p>外部Webページのため、画像には立体表示を含められません。</p><p>発表時は元ページを開いて操作してください。</p></div></div></div>`;}
+    else {
+      card.innerHTML=`<div class="visual-head"><span>パスカルの三角錐</span><span class="sub">外部インタラクティブ図</span><button type="button" class="btn pyramid-reload" data-action="reload-pyramid">↻ 更新</button></div><div class="visual-body pyramid-body"><iframe class="pyramid-frame" data-owner-id="${escapeHtml(o.id)}" data-src="${PYRAMID_URL}" src="${PYRAMID_URL}" title="パスカルの三角錐" loading="eager" allow="fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`;
+      card.querySelector('[data-action="reload-pyramid"]').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();reloadExternalFrame(o.id)});
+    }
+    wrap.appendChild(card);
+  }
+  else if(o.type==='external'){
+    const card=document.createElement('div');card.className='visual-card external-card';
+    const embedUrl=normalizeEmbedUrl(o.url);
+    if(exportMode){card.innerHTML=`<div class="visual-head"><span class="external-title">${escapeHtml(o.title||'外部インタラクティブ図')}</span><span class="sub">外部Web図</span></div><div class="external-body"><div class="pyramid-empty"><div><b>外部インタラクティブ図</b><p>外部Webページのため、PNG画像には埋め込み表示を含められません。</p><p>${escapeHtml(o.url||'URL未設定')}</p></div></div></div>`;}
+    else{
+      const src=embedUrl||'about:blank';
+      card.innerHTML=`<div class="visual-head"><span class="external-title">${escapeHtml(o.title||'外部インタラクティブ図')}</span><span class="sub">Web埋め込み</span><button type="button" class="btn external-reload" data-action="reload-external" title="指定URLを再読み込み">↻</button></div><div class="external-body"><iframe class="external-frame" data-owner-id="${escapeHtml(o.id)}" data-src="${escapeHtml(src)}" src="${escapeHtml(src)}" title="${escapeHtml(o.title||'外部インタラクティブ図')}" loading="eager" allow="fullscreen; autoplay; clipboard-read; clipboard-write" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`;
+      card.querySelector('[data-action="reload-external"]').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();reloadExternalFrame(o.id)});
+    }
+    wrap.appendChild(card);
+  }
+  else if(o.type==='shape'){
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','shape-svg');svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('preserveAspectRatio','none');
+    const common={fill:o.fillColor||'#4f86d9','fill-opacity':String(clamp(Number(o.fillOpacity??35),0,100)/100),stroke:o.strokeColor||'#285a9b','stroke-width':String(clamp(Number(o.strokeWidth??2),0,12)),'stroke-linejoin':'round'};
+    let node;if(o.shapeKind==='ellipse'){node=document.createElementNS('http://www.w3.org/2000/svg','ellipse');node.setAttribute('cx','50');node.setAttribute('cy','50');node.setAttribute('rx','47');node.setAttribute('ry','47');}
+    else if(o.shapeKind==='triangle'){node=document.createElementNS('http://www.w3.org/2000/svg','polygon');node.setAttribute('points','50,3 97,96 3,96');}
+    else{node=document.createElementNS('http://www.w3.org/2000/svg','rect');node.setAttribute('x','3');node.setAttribute('y','3');node.setAttribute('width','94');node.setAttribute('height','94');node.setAttribute('rx','2');}
+    Object.entries(common).forEach(([k,v])=>node.setAttribute(k,v));svg.appendChild(node);wrap.appendChild(svg);
+  }
+  if(editing){
+    wrap.addEventListener('click',e=>{if(ignoreClickAfterMarquee){e.preventDefault();e.stopPropagation();return;}if(!e.target.closest('.p-controls')&&!e.target.closest('.seq-controls')&&!e.target.closest('.inner-part')&&!e.target.closest('button')&&!e.target.closest('input'))select(wrap.dataset.id)});
+  }
+  slide.appendChild(wrap);
+});
+if(slide=== $('slideCanvas')){
+  slideData.objects.filter(o=>o.type==='pascal'&&o.linkedSequenceId).forEach(o=>{
+    const sync=sequenceRenderers.get(o.linkedSequenceId);if(sync)sync(Number(o.step??-1)>=0?Number(o.step)+1:-1);
+  });
+}
+if(editing&&rangeSelectMode&&selectedIds.length>1)buildGroupSelectionOverlay(slide);
+if(!exportMode&&present){
+  ensureDeckSettings();const cfg=deck.settings;
+  if(cfg.showSlideNumber){const number=document.createElement('div');number.className='slide-number-overlay '+cfg.numberPosition;number.textContent=String(deck.active+1);number.style.fontSize=(Number(cfg.numberSize)||1.35)+'cqw';number.style.color=rgbaFromHex(cfg.numberColor,cfg.numberOpacity);slide.appendChild(number);}
+}
+if(window.MathJax?.typesetPromise)MathJax.typesetPromise([slide]).catch(()=>{});
+if(editing)refreshInnerSelection();
+return slide;
+}
+function setRangeSelectMode(on){
+  rangeSelectMode=!!on;
+  const b=$('rangeSelectBtn');if(b){b.classList.toggle('active',rangeSelectMode);b.setAttribute('aria-pressed',String(rangeSelectMode));b.textContent='▱';b.title=rangeSelectMode?'範囲選択モード：ドラッグで複数要素を囲む（ON）':'範囲選択：ドラッグで複数要素を囲む';}
+  $('slideCanvas')?.classList.toggle('range-select-mode',rangeSelectMode);
+  if(!rangeSelectMode){selectedIds=selected?[selected]:[];if(selectedIds.length<=1)selectedPart=null;}
+  renderSlide();renderInspector();
+}
+function boundsForIds(ids){
+  const items=current().objects.filter(o=>ids.includes(o.id));if(!items.length)return null;
+  const x=Math.min(...items.map(o=>o.x)),y=Math.min(...items.map(o=>o.y));
+  const right=Math.max(...items.map(o=>o.x+o.w)),bottom=Math.max(...items.map(o=>o.y+o.h));
+  return {x,y,w:right-x,h:bottom-y,items};
+}
+function buildGroupSelectionOverlay(slide){
+  const b=boundsForIds(selectedIds);if(!b)return;
+  const box=document.createElement('div');box.className='multi-selection-box';box.dataset.multiBox='true';
+  Object.assign(box.style,{left:b.x+'%',top:b.y+'%',width:b.w+'%',height:b.h+'%'});
+  ['nw','n','ne','e','se','s','sw','w'].forEach(dir=>{
+    const h=document.createElement('div');h.className='multi-resize-handle '+dir;h.dataset.dir=dir;h.title='選択した要素をまとめて拡大・縮小';
+    h.addEventListener('pointerdown',e=>startGroupGesture(e,dir));box.appendChild(h);
+  });
+  box.addEventListener('pointerdown',e=>{if(e.target.closest('.multi-resize-handle'))return;if(e.shiftKey){startMarquee(e);return;}startGroupGesture(e,null)});
+  slide.appendChild(box);
+}
+function startMarquee(e){
+  if(present||!rangeSelectMode||e.button!==0)return;lastInnerTap=null;lastTextTap=null;
+  const slide=$('slideCanvas'),r=slide.getBoundingClientRect();e.preventDefault();
+  const sx=clamp(e.clientX-r.left,0,r.width),sy=clamp(e.clientY-r.top,0,r.height);
+  const el=document.createElement('div');el.className='selection-marquee';el.style.left=sx+'px';el.style.top=sy+'px';el.style.width='0px';el.style.height='0px';slide.appendChild(el);
+  marqueeDrag={slide,el,rect:r,startX:e.clientX,startY:e.clientY,sx,sy,moved:false,pointerId:e.pointerId};
+  const move=ev=>moveMarquee(ev);const up=ev=>endMarquee(ev,move,up);
+  window.addEventListener('pointermove',move);window.addEventListener('pointerup',up,{once:true});window.addEventListener('pointercancel',up,{once:true});
+}
+function moveMarquee(e){
+  const d=marqueeDrag;if(!d)return;const dx=e.clientX-d.startX,dy=e.clientY-d.startY;if(Math.hypot(dx,dy)>3)d.moved=true;
+  const x=clamp(e.clientX-d.rect.left,0,d.rect.width),y=clamp(e.clientY-d.rect.top,0,d.rect.height);
+  d.el.style.left=Math.min(d.sx,x)+'px';d.el.style.top=Math.min(d.sy,y)+'px';d.el.style.width=Math.abs(x-d.sx)+'px';d.el.style.height=Math.abs(y-d.sy)+'px';
+}
+function endMarquee(e,move,up){
+  window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);
+  const d=marqueeDrag;if(!d)return;marqueeDrag=null;const mr=d.el.getBoundingClientRect();d.el.remove();
+  if(!d.moved){selectedIds=[];selected=null;selectedPart=null;renderSlide();renderInspector();return;}
+  const hits=[...d.slide.querySelectorAll('.slide-object')].filter(el=>{const r=el.getBoundingClientRect();return r.right>=mr.left&&r.left<=mr.right&&r.bottom>=mr.top&&r.top<=mr.bottom;}).map(el=>el.dataset.id);
+  selectedIds=hits;selected=hits[0]||null;selectedPart=null;ignoreClickAfterMarquee=true;setTimeout(()=>ignoreClickAfterMarquee=false,0);renderSlide();renderInspector();
+  toast(hits.length?`${hits.length} 個の要素を選択`:'選択範囲に要素がありません');
+}
+function startGroupGesture(e,dir){
+  if(present||!rangeSelectMode||selectedIds.length<2)return;e.preventDefault();e.stopPropagation();
+  const b=boundsForIds(selectedIds);if(!b)return;const canvas=$('slideCanvas').getBoundingClientRect();
+  groupGesture={mode:dir?'resize':'move',dir,startX:e.clientX,startY:e.clientY,canvasW:canvas.width,canvasH:canvas.height,bounds:{x:b.x,y:b.y,w:b.w,h:b.h},items:b.items.map(o=>({id:o.id,x:o.x,y:o.y,w:o.w,h:o.h,fontSize:o.fontSize}))};
+  const move=ev=>moveGroupGesture(ev);const up=()=>{window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);if(groupGesture){groupGesture=null;save();renderSlide();renderInspector();}};
+  window.addEventListener('pointermove',move);window.addEventListener('pointerup',up,{once:true});window.addEventListener('pointercancel',up,{once:true});
+}
+function moveGroupGesture(e){
+  const g=groupGesture;if(!g)return;const px=e.clientX-g.startX,py=e.clientY-g.startY;if(Math.hypot(px,py)<2)return;
+  const dx=px/g.canvasW*100,dy=py/g.canvasH*100,b=g.bounds;let nx=b.x,ny=b.y,nw=b.w,nh=b.h;
+  if(g.mode==='move'){
+    const mx=clamp(dx,-b.x,100-(b.x+b.w)),my=clamp(dy,-b.y,100-(b.y+b.h));nx=b.x+mx;ny=b.y+my;
+  }else{
+    const d=g.dir;
+    const minW=Math.max(3,...g.items.map(a=>a.w/b.w*3));
+    const minH=Math.max(3,...g.items.map(a=>a.h/b.h*3));
+    if(d.includes('e'))nw=clamp(b.w+dx,minW,100-b.x);
+    if(d.includes('s'))nh=clamp(b.h+dy,minH,100-b.y);
+    if(d.includes('w')){nx=clamp(b.x+dx,0,b.x+b.w-minW);nw=b.x+b.w-nx;}
+    if(d.includes('n')){ny=clamp(b.y+dy,0,b.y+b.h-minH);nh=b.y+b.h-ny;}
+  }
+  const slide=current();
+  for(const a of g.items){const o=slide.objects.find(v=>v.id===a.id);if(!o)continue;
+    if(g.mode==='move'){o.x=a.x+(nx-b.x);o.y=a.y+(ny-b.y);}
+    else{o.x=nx+(a.x-b.x)/b.w*nw;o.y=ny+(a.y-b.y)/b.h*nh;o.w=a.w/b.w*nw;o.h=a.h/b.h*nh;if((o.type==='text'||o.type==='formula')&&Number.isFinite(Number(a.fontSize))){o.fontSize=a.fontSize*Math.sqrt(Math.max(.01,(nw/b.w)*(nh/b.h)));}}
+    const el=document.querySelector(`.slide-object[data-id="${o.id}"]`);if(el){el.style.left=o.x+'%';el.style.top=o.y+'%';el.style.width=o.w+'%';el.style.height=o.h+'%';}
+  }
+  const box=document.querySelector('.multi-selection-box');if(box){box.style.left=nx+'%';box.style.top=ny+'%';box.style.width=nw+'%';box.style.height=nh+'%';}
+}
+
+function labelType(t){return ({text:'TEXT',image:'IMAGE',formula:'LATEX',pascal:'PASCAL',sequence:'SEQUENCE',fibstrip:'FIBONACCI',pyramid:'3D',external:'WEB',shape:'SHAPE'})[t]||t}
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function escapeTex(s){return String(s??'').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function select(id){selected=id;selectedIds=id?[id]:[];selectedPart=null;document.querySelectorAll('.slide-object').forEach(n=>{n.classList.toggle('selected',n.dataset.id===id);n.classList.remove('multi-selected','inner-editing')});document.querySelectorAll('.inner-part.active').forEach(n=>n.classList.remove('active'));document.querySelectorAll('.inner-handles-layer').forEach(n=>n.remove());renderInspector()}
+function setPartStyle(el,layout,defaults){
+  el.style.left=layout.x+'%';el.style.top=layout.y+'%';el.style.width=layout.w+'%';el.style.height=layout.h+'%';
+  // A geometric-mean scale keeps typography and controls proportional when an inner region is resized.
+  const sx=layout.w/defaults.w,sy=layout.h/defaults.h;
+  el.style.setProperty('--part-scale',clamp(Math.sqrt(Math.max(.01,sx*sy)),.25,5));
+}
+function applyStaticPart(el,o,key,defaults){
+  const layout=o.parts?.[key]||defaults;setPartStyle(el,layout,defaults);el.classList.add('inner-static');
+}
+function refreshInnerSelection(){
+  document.querySelectorAll('.slide-object').forEach(n=>{const is=n.dataset.id===selectedPart?.id;n.classList.toggle('inner-editing',is);});
+  document.querySelectorAll('.inner-part').forEach(n=>n.classList.toggle('active',n.dataset.innerPart===selectedPart?.key&&n.closest('.slide-object')?.dataset.id===selectedPart?.id));
+  document.querySelectorAll('.inner-handles-layer').forEach(n=>n.remove());
+  if(!selectedPart||present)return;
+  const part=[...document.querySelectorAll('.inner-part')].find(n=>n.dataset.innerPart===selectedPart.key&&n.closest('.slide-object')?.dataset.id===selectedPart.id);
+  if(!part)return;
+  createInnerHandles(part);
+}
+function createInnerHandles(part){
+  const container=part.parentElement,layer=document.createElement('div');
+  layer.className='inner-handles-layer';layer.dataset.for=part.dataset.innerPart;
+  const o=objById(part.closest('.slide-object')?.dataset.id),key=part.dataset.innerPart,defaults=part._innerDefaults;
+  if(!o||!defaults)return;
+  ['nw','n','ne','e','se','s','sw','w'].forEach(dir=>{
+    const h=document.createElement('div');h.className='inner-resize-handle '+dir;h.dataset.dir=dir;h.title='ドラッグして内部要素を拡大・縮小';
+    h.addEventListener('pointerdown',e=>startPartGesture(e,o,key,defaults,dir,part));layer.appendChild(h);
+  });
+  container.appendChild(layer);positionInnerHandles(part);
+}
+function positionInnerHandles(part){
+  const layer=part.parentElement?.querySelector(':scope > .inner-handles-layer');if(!layer)return;
+  const pr=part.parentElement.getBoundingClientRect(),r=part.getBoundingClientRect();
+  const inset=7,l=r.left-pr.left,t=r.top-pr.top,w=r.width,h=r.height,c={
+    nw:[l+inset,t+inset],n:[l+w/2,t+inset],ne:[l+w-inset,t+inset],
+    e:[l+w-inset,t+h/2],se:[l+w-inset,t+h-inset],s:[l+w/2,t+h-inset],
+    sw:[l+inset,t+h-inset],w:[l+inset,t+h/2]
+  };
+  layer.querySelectorAll('.inner-resize-handle').forEach(handle=>{const [x,y]=c[handle.dataset.dir];handle.style.left=x+'px';handle.style.top=y+'px'});
+}
+function selectInnerPart(id,key){
+  selected=id;selectedIds=[id];selectedPart={id,key};
+  document.querySelectorAll('.slide-object').forEach(n=>n.classList.toggle('selected',n.dataset.id===id));
+  refreshInnerSelection();renderInspector();
+}
+function bindInnerPart(el,o,key,defaults,editing){
+  el.classList.add('inner-part');el.dataset.innerPart=key;el._innerDefaults=defaults;
+  const layout=o.parts?.[key]||defaults;setPartStyle(el,layout,defaults);
+  if(editing&&selectedPart?.id===o.id&&selectedPart?.key===key)el.classList.add('active');
+  if(!editing)return;
+  el.addEventListener('pointerdown',e=>{
+    if(e.target.closest('.inner-resize-handle'))return;
+    if(e.target.closest('button,input,select,textarea,a'))return;
+    if(e.button!==0)return;
+    const isSelected=selectedPart?.id===o.id&&selectedPart?.key===key;
+    if(isSelected){
+      // Once independently selected, dragging anywhere inside moves this inner region.
+      e.preventDefault();e.stopPropagation();startPartGesture(e,o,key,defaults,null,el);return;
+    }
+    const now=Date.now(),isDouble=(Number(e.detail)>=2)||(lastInnerTap&&lastInnerTap.id===o.id&&lastInnerTap.key===key&&now-lastInnerTap.time<600);
+    if(isDouble){lastInnerTap=null;e.preventDefault();e.stopPropagation();selectInnerPart(o.id,key);return;}
+    // First press on an unselected inner region bubbles to the outer object:
+    // ordinary drag moves the whole object, not the inner region.
+    lastInnerTap={id:o.id,key,time:now};
+  });
+  el.addEventListener('click',e=>{
+    if(e.detail===2){e.preventDefault();e.stopPropagation();lastInnerTap=null;selectInnerPart(o.id,key);}
+  });
+  el.addEventListener('dblclick',e=>{
+    e.preventDefault();e.stopPropagation();lastInnerTap=null;selectInnerPart(o.id,key);
+  });
+}
+function startPartGesture(e,o,key,defaults,dir,partEl=null){
+  if(present||e.button!==0)return;if(dir)e.preventDefault();e.stopPropagation();
+  if(selected!==o.id){selected=o.id;selectedIds=[o.id];document.querySelectorAll('.slide-object').forEach(n=>n.classList.toggle('selected',n.dataset.id===o.id));renderInspector();}
+  if(dir && (selectedPart?.id!==o.id || selectedPart?.key!==key))return;
+  const source=o.parts?.[key]||defaults;const layout={x:source.x,y:source.y,w:source.w,h:source.h};
+  const targetEl=partEl||e.currentTarget;const parent=targetEl.parentElement.getBoundingClientRect();
+  partDrag={id:o.id,key,el:targetEl,mode:dir?'resize':'move',dir,startX:e.clientX,startY:e.clientY,parentW:parent.width,parentH:parent.height,layout,defaults,moved:false,pointerId:e.pointerId};
+  targetEl.setPointerCapture?.(e.pointerId);
+  const move=ev=>movePartGesture(ev);
+  const up=()=>{window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);if(partDrag){if(partDrag.moved)save();partDrag=null;}};
+  window.addEventListener('pointermove',move);window.addEventListener('pointerup',up,{once:true});window.addEventListener('pointercancel',up,{once:true});
+}
+function movePartGesture(e){
+  const d=partDrag;if(!d)return;const o=objById(d.id);if(!o)return;const px=e.clientX-d.startX,py=e.clientY-d.startY;if(!d.moved&&Math.hypot(px,py)<3)return;d.moved=true;lastInnerTap=null;const dx=px/d.parentW*100,dy=py/d.parentH*100;let {x,y,w,h}=d.layout;
+  if(d.mode==='move'){x=clamp(x+dx,-250,250);y=clamp(y+dy,-250,250)}
+  else{const dir=d.dir;if(dir.includes('e'))w=clamp(d.layout.w+dx,3,400);if(dir.includes('s'))h=clamp(d.layout.h+dy,3,400);if(dir.includes('w')){x=clamp(d.layout.x+dx,-250, d.layout.x+d.layout.w-3);w=d.layout.w-(x-d.layout.x)}if(dir.includes('n')){y=clamp(d.layout.y+dy,-250,d.layout.y+d.layout.h-3);h=d.layout.h-(y-d.layout.y)}}
+  o.parts=o.parts||{};o.parts[d.key]={x,y,w,h};setPartStyle(d.el,o.parts[d.key],d.defaults);positionInnerHandles(d.el);
+}
+function startDrag(e,o,preventDefault=true){if(present)return;if(preventDefault)e.preventDefault();e.stopPropagation();select(o.id);const canvas=$('slideCanvas').getBoundingClientRect();drag={mode:'move',id:o.id,startX:e.clientX,startY:e.clientY,origX:o.x,origY:o.y,origW:o.w,origH:o.h,canvasW:canvas.width,canvasH:canvas.height};beginPointerTracking(e)}
+function startResize(e,o,dir){if(present)return;e.preventDefault();e.stopPropagation();select(o.id);const canvas=$('slideCanvas').getBoundingClientRect();drag={mode:'resize',dir,id:o.id,startX:e.clientX,startY:e.clientY,origX:o.x,origY:o.y,origW:o.w,origH:o.h,canvasW:canvas.width,canvasH:canvas.height};beginPointerTracking(e)}
+function beginPointerTracking(e){const target=e.currentTarget;target.setPointerCapture(e.pointerId);target.addEventListener('pointermove',moveDrag);target.addEventListener('pointerup',endDrag,{once:true});target.addEventListener('pointercancel',endDrag,{once:true})}
+function moveDrag(e){if(!drag)return;const o=objById(drag.id);if(!o)return;if(Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)>3){lastInnerTap=null;lastTextTap=null;}const dx=(e.clientX-drag.startX)/drag.canvasW*100,dy=(e.clientY-drag.startY)/drag.canvasH*100;if(drag.mode==='move'){o.x=clamp(drag.origX+dx,0,100-o.w);o.y=clamp(drag.origY+dy,0,100-o.h)}else{const d=drag.dir;let x=drag.origX,y=drag.origY,w=drag.origW,h=drag.origH;if(d.includes('e'))w=clamp(drag.origW+dx,3,100-drag.origX);if(d.includes('s'))h=clamp(drag.origH+dy,3,100-drag.origY);if(d.includes('w')){x=clamp(drag.origX+dx,0,drag.origX+drag.origW-3);w=drag.origW-(x-drag.origX)}if(d.includes('n')){y=clamp(drag.origY+dy,0,drag.origY+drag.origH-3);h=drag.origH-(y-drag.origY)}o.x=x;o.y=y;o.w=w;o.h=h;}const el=document.querySelector(`.slide-object[data-id="${drag.id}"]`);if(el){el.style.left=o.x+'%';el.style.top=o.y+'%';el.style.width=o.w+'%';el.style.height=o.h+'%'}}
+function endDrag(){if(drag){drag=null;save();renderInspector()}}
+function field(label,key,val,type='text',attrs={}){return `<div class="field"><label>${label}</label><input data-key="${key}" type="${type}" value="${escapeHtml(val??'')}" ${attrs.min!==undefined?`min="${attrs.min}"`:''} ${attrs.max!==undefined?`max="${attrs.max}"`:''} ${attrs.step!==undefined?`step="${attrs.step}"`:''}></div>`}
+function textArea(label,key,val){return `<div class="field"><label>${label}</label><textarea data-key="${key}">${escapeHtml(val??'')}</textarea></div>`}
+function ensureDeckSettings(){
+  const defaults={showSlideNumber:true,numberPosition:'bottom-right',numberSize:1.35,numberColor:'#52647d',numberOpacity:82,showNavButtons:true};
+  deck.settings={...defaults,...(deck.settings||{})};
+}
+function presentationSettingsHtml(){
+  ensureDeckSettings();const s=deck.settings;
+  return `<div class="panel-section presentation-settings"><h4>発表設定</h4>
+    <label class="setting-check"><input type="checkbox" data-setting="showSlideNumber" ${s.showSlideNumber?'checked':''}> スライド番号を表示</label>
+    <div class="field"><label>表示位置</label><select data-setting="numberPosition">
+      <option value="top-left" ${s.numberPosition==='top-left'?'selected':''}>左上</option><option value="top-right" ${s.numberPosition==='top-right'?'selected':''}>右上</option>
+      <option value="bottom-left" ${s.numberPosition==='bottom-left'?'selected':''}>左下</option><option value="bottom-right" ${s.numberPosition==='bottom-right'?'selected':''}>右下</option>
+    </select></div>
+    <div class="field-row"><div class="field"><label>文字サイズ (cqw)</label><input type="number" data-setting="numberSize" min=".5" max="4" step=".05" value="${s.numberSize}"></div><div class="field"><label>文字色</label><input type="color" data-setting="numberColor" value="${s.numberColor}"></div></div>
+    <div class="field"><label>透明度 (%)</label><input type="number" data-setting="numberOpacity" min="0" max="100" step="1" value="${s.numberOpacity}"></div>
+    <label class="setting-check"><input type="checkbox" data-setting="showNavButtons" ${s.showNavButtons?'checked':''}> 発表時の前後ボタンを表示</label>
+    <div class="hint">番号の設定はすべてのスライドに共通です。前後ボタンを非表示にしても、iPadの左右スワイプとキーボード操作は使えます。</div>
+  </div>`;
+}
+function rgbaFromHex(hex,opacity){const h=String(hex||'#52647d').replace('#','');const full=h.length===3?h.split('').map(c=>c+c).join(''):h;const n=parseInt(full,16)||0;return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${clamp(Number(opacity??82),0,100)/100})`;}
+function updatePresentationSettings(){
+  ensureDeckSettings();const s=deck.settings;const nav=$('presentNav');
+  if(nav)nav.classList.toggle('hide-arrows',!s.showNavButtons);
+}
+function renderInspector(){const box=$('inspectorContent');ensureDeckSettings();const multi=selectedIds.filter(id=>current().objects.some(o=>o.id===id));if(multi.length>1){$('selectionType').textContent=multi.length+' 要素';box.innerHTML=presentationSettingsHtml()+`<div class="multi-selection-hint"><b>${multi.length} 個の要素を選択中</b><br>青い枠の内側をドラッグするとまとめて移動、8方向のハンドルで位置関係を保って拡大・縮小できます。</div><div class="panel-section multi-batch-panel"><h4>複数要素の一括操作</h4><div class="field"><label>サイズ倍率（グループ中心基準）</label><div class="batch-row"><input id="multiScale" type="number" min="10" max="300" step="5" value="100"><span style="font-size:11px;color:var(--muted)">%</span><button class="btn small primary" id="multiApplyScale">適用</button></div></div><div class="field"><label>色（文字・図の強調色・図形の塗りつぶし）</label><div class="batch-row"><input id="multiColor" type="color" value="#2878c8"><button class="btn small primary" id="multiApplyColor">選択要素に適用</button></div><div class="hint">テキスト・数式は文字色、パスカル図・数列は強調色、図形は塗りつぶし色を変更します。</div></div><div class="property-actions"><button class="btn small" id="duplicateMulti">複製</button><button class="btn small danger" id="deleteMulti">削除</button><button class="btn small" id="clearMultiSelection">選択解除</button></div></div>`;bindInspector();const clear=$('clearMultiSelection');if(clear)clear.onclick=()=>{selectedIds=[];selected=null;renderSlide();renderInspector()};const delMulti=$('deleteMulti');if(delMulti)delMulti.onclick=()=>{const ids=new Set(multi);current().objects=current().objects.filter(o=>!ids.has(o.id));selectedIds=[];selected=null;selectedPart=null;render();save();toast(`${ids.size} 個の要素を削除しました`)};const dupMulti=$('duplicateMulti');if(dupMulti)dupMulti.onclick=()=>{const originals=current().objects.filter(o=>multi.includes(o.id));const group=boundsForIds(multi);const dx=group?(group.x+group.w+3<=100?3:(group.x>=3?-3:0)):3,dy=group?(group.y+group.h+3<=100?3:(group.y>=3?-3:0)):3;const idMap=new Map(originals.map(o=>[o.id,uid()]));const copies=originals.map(o=>{const n=deep(o);n.id=idMap.get(o.id);n.x=o.x+dx;n.y=o.y+dy;if(n.linkedSequenceId&&idMap.has(n.linkedSequenceId))n.linkedSequenceId=idMap.get(n.linkedSequenceId);if(n.linkedPascalId&&idMap.has(n.linkedPascalId))n.linkedPascalId=idMap.get(n.linkedPascalId);return n});current().objects.push(...copies);selectedIds=copies.map(o=>o.id);selected=selectedIds[0]||null;render();save();toast(`${copies.length} 個の要素を複製しました`)};const applyScale=$('multiApplyScale');if(applyScale)applyScale.onclick=()=>{const requested=clamp(Number($('multiScale').value)||100,10,300)/100;const b=boundsForIds(multi);if(!b)return;const factor=Math.min(requested,b.w>0?100/b.w:requested,b.h>0?100/b.h:requested);const cx=b.x+b.w/2,cy=b.y+b.h/2;let next=b.items.map(o=>({id:o.id,x:cx+(o.x-cx)*factor,y:cy+(o.y-cy)*factor,w:o.w*factor,h:o.h*factor}));const minX=Math.min(...next.map(a=>a.x)),minY=Math.min(...next.map(a=>a.y)),maxX=Math.max(...next.map(a=>a.x+a.w)),maxY=Math.max(...next.map(a=>a.y+a.h));const sx=minX<0?-minX:(maxX>100?100-maxX:0),sy=minY<0?-minY:(maxY>100?100-maxY:0);next.forEach(a=>{const o=current().objects.find(v=>v.id===a.id);if(o){o.x=clamp(a.x+sx,0,100-a.w);o.y=clamp(a.y+sy,0,100-a.h);o.w=a.w;o.h=a.h;if(o.type==='text'||o.type==='formula')o.fontSize=clamp((Number(o.fontSize)||2.2)*factor,.2,30)}});render();save();toast(factor<requested?`画面内に収まる ${Math.round(factor*100)}% に変更しました`:`選択した要素を ${Math.round(factor*100)}% に変更しました`)};const applyColor=$('multiApplyColor');if(applyColor)applyColor.onclick=()=>{const color=$('multiColor').value;let changed=0;current().objects.filter(o=>multi.includes(o.id)).forEach(o=>{if(o.type==='text'||o.type==='formula'){o.color=color;changed++;}else if(o.type==='pascal'||o.type==='sequence'||o.type==='fibstrip'){o.accentColor=color;changed++;}else if(o.type==='shape'){o.fillColor=color;changed++;}});render();save();toast(`${changed} 個の要素の色を変更しました`)};return;}const o=objById(selected);$('selectionType').textContent=o?labelType(o.type):'未選択';const globalSettingsHtml=presentationSettingsHtml();const notesHtml=`<div class="panel-section"><h4>スピーカーノート</h4><div class="field"><label>このスライドで話す内容・補足メモ</label><textarea class="speaker-notes" data-key="speakerNotes" placeholder="発表時に話す内容や補足、説明の順序などを記入">${escapeHtml(current().notes||'')}</textarea><div class="speaker-note-hint">ノートはスライドごとに保存され、スライド上や発表画面には表示されません。</div></div></div>`;if(!o){box.innerHTML=`${globalSettingsHtml}<div class="panel-section"><h4>スライド設定</h4>${field('スライド名','slideName',current().name||'')}</div>${notesHtml}<div class="empty-inspector">要素を選択すると、ここに編集項目が表示されます。<br><br>位置はスライド左上を (0%, 0%) とした相対座標です。<br>内部要素以外の領域をドラッグすると外枠全体を移動できます。8個のハンドルで外枠を拡大縮小できます。グラフ・数列の流れ・計算式はダブルクリックで個別選択し、移動・拡大縮小できます。タイトル・説明・ボタンは独立選択できません。</div>`;bindInspector();return;}
+let html=globalSettingsHtml+notesHtml+`<div class="panel-section"><h4>配置</h4><div class="field-row">${field('左 X (%)','x',o.x,'number',{min:0,max:100,step:.5})}${field('上 Y (%)','y',o.y,'number',{min:0,max:100,step:.5})}</div><div class="field-row">${field('幅 (%)','w',o.w,'number',{min:3,max:100,step:.5})}${field('高さ (%)','h',o.h,'number',{min:3,max:100,step:.5})}</div><div class="hint">内部グラフ・数列の流れ・計算式は、領域内をドラッグして移動できます。ダブルクリックで個別選択すると8つのハンドルが現れ、文字や数値を含めて拡大・縮小できます。タイトル・説明・ボタンは独立選択できません。外枠の外にはみ出した部分は表示されません。</div></div>`;
+if(o.type==='text')html+=`<div class="panel-section"><h4>テキスト</h4>${textArea('内容','text',o.text)}<div class="field-row">${field('文字サイズ (cqw)','fontSize',o.fontSize||2.2,'number',{min:.5,max:10,step:.1})}<div class="field"><label>文字揃え</label><select data-key="align"><option value="left" ${o.align==='left'?'selected':''}>左</option><option value="center" ${o.align==='center'?'selected':''}>中央</option><option value="right" ${o.align==='right'?'selected':''}>右</option></select></div></div><div class="field"><label>文字色</label><input data-key="color" type="color" value="${o.color||'#17243b'}"></div><label style="font-size:11px;color:var(--muted)"><input data-key="bold" type="checkbox" ${o.bold?'checked':''}> 太字</label></div>`;
+if(o.type==='formula')html+=`<div class="panel-section"><h4>数式（LaTeX）</h4>${textArea('LaTeXコード','tex',o.tex)}<div class="field-row">${field('文字サイズ (cqw)','fontSize',o.fontSize??2.2,'number',{min:.5,max:8,step:.1})}<div class="field"><label>文字色</label><input data-key="color" type="color" value="${o.color||'#162137'}"></div></div><div class="hint">例：\\frac{1}{2}、\\sum_{k=0}^{n}、\\binom{n}{k}<br>サイズと色はこの数式だけに適用されます。</div><div class="formula-preview" id="inspectorFormulaPreview" style="font-size:${o.fontSize??2.2}cqw;color:${o.color||'#162137'}">\\(${escapeTex(o.tex||'')}\\)</div></div>`;
+if(o.type==='pascal')html+=`<div class="panel-section"><h4>パスカルの三角形</h4>${field('段数（行数）','rows',o.rows,'number',{min:2,max:18,step:1})}<div class="field"><label>表示形式</label><select data-key="layout"><option value="classic" ${o.layout==='classic'?'selected':''}>通常の三角形</option><option value="axes" ${o.layout==='axes'?'selected':''}>第1象限の直角三角形（x・y 軸）</option></select></div><div class="field"><label>フィボナッチの平行線アニメーション</label><select data-key="animation"><option value="off" ${o.animation==='off'?'selected':''}>表示しない</option><option value="fib" ${o.animation!=='off'?'selected':''}>表示する</option></select></div>${field('開始までの待ち時間（秒）','delay',o.delay??0,'number',{min:0,max:120,step:.1})}${field('再生時間（秒）','duration',o.duration??6,'number',{min:.5,max:120,step:.5})}<div class="hint">線は 2x+y=s の形で平行に移動します。各線上の二項係数の和が 1, 1, 2, 3, 5, … となります。</div></div>`;
+if(o.type==='sequence')html+=`<div class="panel-section"><h4>${o.kind==='trib'?'トリボナッチ':'フィボナッチ'}数列</h4>${field('表示する項数','terms',o.terms||9,'number',{min:4,max:20,step:1})}<div class="hint">項が生成されるたびに数列全体が横へ流れます。再生・停止・前へ・次へで段階を操作できます。</div>${field('開始までの待ち時間（秒）','delay',o.delay??0,'number',{min:0,max:120,step:.1})}${field('再生時間（秒）','duration',o.duration??8,'number',{min:.5,max:120,step:.5})}${o.kind==='trib'?`<div class="field-row">${field('初項 T₀','seed0',o.seeds?.[0]??0,'number')}${field('第2項 T₁','seed1',o.seeds?.[1]??0,'number')}</div>${field('第3項 T₂','seed2',o.seeds?.[2]??1,'number')}`:`<div class="field-row">${field('初項 F₀','seed0',o.seeds?.[0]??0,'number')}${field('第2項 F₁','seed1',o.seeds?.[1]??1,'number')}</div>`}</div>`;
+if(o.type==='fibstrip')html+=`<div class="panel-section"><h4>連動フィボナッチ数列</h4>${field('表示する項数','terms',o.terms||10,'number',{min:2,max:40,step:1})}<div class="field"><label>対応項の強調色</label><input data-key="accentColor" type="color" value="${o.accentColor||'#8b6bd6'}"></div><div class="hint">外枠の8方向のハンドル、または「配置」の幅・高さでサイズを変更できます。数列のカードと文字は枠のサイズに合わせて拡大縮小されます。項は最初から最後まで固定表示され、パスカル図の対応項だけが強調されます。</div></div>`;
+
+if(o.type==='shape')html+=`<div class="panel-section"><h4>図形</h4><div class="field"><label>形状</label><select data-key="shapeKind"><option value="rect" ${o.shapeKind==='rect'?'selected':''}>長方形</option><option value="ellipse" ${o.shapeKind==='ellipse'?'selected':''}>楕円</option><option value="triangle" ${o.shapeKind==='triangle'?'selected':''}>三角形</option></select></div><div class="field"><label>塗りつぶし色</label><input data-key="fillColor" type="color" value="${o.fillColor||'#4f86d9'}"></div>${field('塗りつぶし透明度 (%)','fillOpacity',o.fillOpacity??35,'number',{min:0,max:100,step:1})}<div class="field"><label>枠線の色</label><input data-key="strokeColor" type="color" value="${o.strokeColor||'#285a9b'}"></div>${field('枠線の太さ','strokeWidth',o.strokeWidth??2,'number',{min:0,max:12,step:.5})}<div class="hint">図形は外枠の8方向ハンドルで縦横それぞれ自由に変形できます。</div></div>`;
+if(o.type==='image')html+=`<div class="panel-section"><h4>画像</h4><div class="field"><label>表示方法</label><select data-key="fit"><option value="contain" ${o.fit==='contain'?'selected':''}>全体を表示</option><option value="cover" ${o.fit==='cover'?'selected':''}>枠いっぱいに表示</option></select></div><button class="btn small" id="replaceImage">画像を差し替え</button></div>`;
+if(o.type==='pyramid')html+=`<div class="panel-section"><h4>3D表示</h4><p class="hint">外部ページは編集操作やスライド移動では再読み込みされません。必要なタイミングで更新できます。</p><button class="btn small primary" id="reloadPyramidInspector">↻ 3D図を再読み込み</button><button class="btn small" id="openPyramid">元ページを別タブで開く ↗</button></div>`;
+if(o.type==='external')html+=`<div class="panel-section"><h4>外部インタラクティブ図</h4>${field('表示名','title',o.title||'外部インタラクティブ図')}<div class="field"><label>WebサイトのURL</label><input data-key="url" type="url" inputmode="url" value="${escapeHtml(o.url||'')}" placeholder="https://example.com/interactive"></div><div class="hint">URLを変更した後は「↻ URLを再読み込み」を押してください。サイト側がiframe埋め込みを禁止している場合は表示できません。</div><button class="btn small primary" id="reloadExternalInspector">↻ URLを再読み込み</button><button class="btn small" id="openExternalInspector">別タブで開く ↗</button></div>`;
+html+=`<div class="panel-section"><h4>重なり順・要素操作</h4><div class="property-actions"><button class="btn small" id="frontMostObj">最前面へ</button><button class="btn small" id="raiseObj">前面へ</button><button class="btn small" id="lowerObj">背面へ</button><button class="btn small" id="backObj">最背面へ</button></div><div class="property-actions"><button class="btn small" id="duplicateObj">複製</button><button class="btn small danger" id="deleteObj">削除</button></div></div>`;
+box.innerHTML=html;bindInspector();
+}
+function bindInspector(){const box=$('inspectorContent');box.querySelectorAll('[data-setting]').forEach(el=>{const key=el.dataset.setting;el.addEventListener('change',()=>{ensureDeckSettings();let val=el.type==='checkbox'?el.checked:el.value;if(el.type==='number')val=Number(val);deck.settings[key]=val;updatePresentationSettings();save();});});box.querySelectorAll('[data-key]').forEach(el=>{const key=el.dataset.key;const event=(el.tagName==='TEXTAREA'||el.type==='range')?'input':'change';el.addEventListener(event,()=>{if(key==='slideName'){current().name=el.value;renderList();save();return;}if(key==='speakerNotes'){current().notes=el.value;renderList();save();return;}const o=objById(selected);if(!o)return;let val=el.type==='checkbox'?el.checked:el.value;if(el.type==='number'||el.type==='range')val=Number(val);if(['x','y','w','h','rows','terms','fillOpacity','strokeWidth'].includes(key))val=Number(val);if(key==='url'){const safe=normalizeEmbedUrl(val);if(!safe){toast('URLは http:// または https:// で入力してください');el.value=o.url||'';return;}val=safe;el.value=safe;}if(key.startsWith('seed')){o.seeds=o.seeds||[0,0,1];o.seeds[Number(key.slice(4))]=Number(val)}else o[key]=val;if(o.type==='pascal'&&key==='rows'&&o.linkedSequenceId){const linked=current().objects.find(v=>v.id===o.linkedSequenceId);if(linked&&linked.type==='sequence'){linked.terms=Math.max(Number(linked.terms)||9,Math.min(20,Number(val)+1));linked.sequenceStep=linked.terms-1;}}if(['x','y','w','h'].includes(key)){const node=document.querySelector(`.slide-object[data-id="${o.id}"]`);if(node){node.style.left=o.x+'%';node.style.top=o.y+'%';node.style.width=o.w+'%';node.style.height=o.h+'%'}}else if(key==='text'){const node=document.querySelector(`.slide-object[data-id="${o.id}"] .text-content`);if(node)node.textContent=val;}else if(key==='tex'){const p=$('inspectorFormulaPreview');if(p){p.innerHTML='\\('+escapeTex(val)+'\\)';if(window.MathJax?.typesetPromise)MathJax.typesetPromise([p]).catch(()=>{})}const f=document.querySelector(`.slide-object[data-id="${o.id}"] .formula-content`);if(f){f.innerHTML='\\['+escapeTex(val)+'\\]';if(window.MathJax?.typesetPromise)MathJax.typesetPromise([f]).catch(()=>{})}}else if(o.type==='formula'&&(key==='fontSize'||key==='color')){const f=document.querySelector(`.slide-object[data-id="${o.id}"] .formula-content`);const p=$('inspectorFormulaPreview');if(f){f.style.fontSize=(Number(o.fontSize)||2.2)+'cqw';f.style.color=o.color||'#162137';}if(p){p.style.fontSize=(Number(o.fontSize)||2.2)+'cqw';p.style.color=o.color||'#162137';}}else{renderSlide();}save();});});
+const del=$('deleteObj');if(del)del.onclick=()=>{const i=current().objects.findIndex(o=>o.id===selected);if(i>=0)current().objects.splice(i,1);selected=null;selectedIds=[];render();save()};const dup=$('duplicateObj');if(dup)dup.onclick=()=>{const o=objById(selected);if(o){const n=deep(o);n.id=uid();n.x=clamp(n.x+3,0,100-n.w);n.y=clamp(n.y+3,0,100-n.h);current().objects.push(n);selected=n.id;selectedIds=[n.id];render();save()}};const reorderObject=(delta,toBack=false,toFront=false)=>{const arr=current().objects,i=arr.findIndex(o=>o.id===selected);if(i<0)return;const [item]=arr.splice(i,1);const j=toBack?0:(toFront?arr.length:clamp(i+delta,0,arr.length));arr.splice(j,0,item);render();save();};
+const frontMost=$('frontMostObj');if(frontMost)frontMost.onclick=()=>reorderObject(0,false,true);const raise=$('raiseObj');if(raise)raise.onclick=()=>reorderObject(1);
+const lower=$('lowerObj');if(lower)lower.onclick=()=>reorderObject(-1);
+const back=$('backObj');if(back)back.onclick=()=>reorderObject(0,true);const repl=$('replaceImage');if(repl)repl.onclick=()=>{modalTarget=selected;$('imageInput').click()};const op=$('openPyramid');if(op)op.onclick=()=>window.open(PYRAMID_URL,'_blank','noopener');const rp=$('reloadPyramidInspector');if(rp)rp.onclick=()=>reloadExternalFrame(selected);const rx=$('reloadExternalInspector');if(rx)rx.onclick=()=>reloadExternalFrame(selected);const ox=$('openExternalInspector');if(ox)ox.onclick=()=>openExternalFrame(selected);}
+function buildPascal(o,editing=false,slideData=current()){
+const card=document.createElement('div');card.className='visual-card pascal-card';const clip=document.createElement('div');clip.className='inner-clip';card.appendChild(clip);
+const n=clamp(Number(o.rows)||7,2,18);
+const head=document.createElement('div');head.className='visual-head';head.innerHTML=`<span>パスカルの三角形</span><span class="sub">${n} 段</span>`;clip.appendChild(head);
+const graph=document.createElement('div');graph.className='pascal-graph-part';const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.classList.add('pascal-svg');svg.setAttribute('viewBox','0 0 500 310');svg.setAttribute('preserveAspectRatio','xMidYMid meet');svg.setAttribute('aria-label','パスカルの三角形');graph.appendChild(svg);clip.appendChild(graph);
+const sumLabel=document.createElement('div');sumLabel.className='pascal-sum-label';sumLabel.textContent='';clip.appendChild(sumLabel);
+const controls=document.createElement('div');controls.className='p-controls';controls.innerHTML=`<button data-action="play">▶ 再生</button><button data-action="pause">Ⅱ 停止</button><button data-action="reset">↺ 最初</button><button data-action="prev">← 前へ</button><button data-action="next">次へ →</button>`;clip.appendChild(controls);
+const defaults={title:{x:0,y:0,w:100,h:12},graph:{x:5,y:12,w:90,h:75},sum:{x:76,y:14,w:12,h:6},controls:{x:0,y:87,w:100,h:13}};
+applyStaticPart(head,o,'title',defaults.title);bindInnerPart(graph,o,'graph',defaults.graph,editing);bindInnerPart(sumLabel,o,'sum',defaults.sum,editing);applyStaticPart(controls,o,'controls',defaults.controls);
+drawPascal(svg,o,o.step??-1);
+const linkedStrip=(slideData?.objects||[]).find(v=>v.id===o.linkedSequenceId&&v.type==='fibstrip');
+const linkedAccent=linkedStrip?.accentColor||'#8b6bd6';sumLabel.style.setProperty('--linked-fib-accent',linkedAccent);
+const updateLabel=step=>{const sums=fibLineSums(n);sumLabel.innerHTML=step>=0?`F<sub>${step+1}</sub> = <span class="pascal-sum-value">${sums[step]??'—'}</span>`:'';sumLabel.style.display=step>=0?'flex':'none';};updateLabel(o.step??-1);
+if(o.animation==='off')controls.style.display='none';
+const set=(s)=>{const step=clamp(s,-1,n-1);o.step=step;drawPascal(svg,o,step);updateLabel(step);if(o.linkedSequenceId){const sync=sequenceRenderers.get(o.linkedSequenceId);if(sync)sync(step>=0?step+1:-1)}};
+let timer=null,timeout=null;const stop=()=>{clearInterval(timer);clearTimeout(timeout);timer=null;timeout=null};
+const next=()=>{stop();set(Math.min(n-1,(o.step??-1)+1))};const prev=()=>{stop();set(Math.max(-1,(o.step??-1)-1))};
+controls.querySelector('[data-action="play"]').onclick=()=>{stop();if((o.step??-1)>=n-1)set(-1);const delay=Math.max(0,Number(o.delay)||0)*1000,dur=Math.max(.5,Number(o.duration)||6)*1000;const remaining=n-((o.step??-1)+1);if(remaining<=0)return;timeout=setTimeout(()=>{const interval=dur/remaining;timer=setInterval(()=>{const i=(o.step??-1)+1;if(i>=n){stop();return}set(i);if(i>=n-1)stop()},interval)},delay)};
+controls.querySelector('[data-action="pause"]').onclick=stop;controls.querySelector('[data-action="reset"]').onclick=()=>{stop();set(-1)};controls.querySelector('[data-action="next"]').onclick=next;controls.querySelector('[data-action="prev"]').onclick=prev;return card;
+}
+function fibLineSums(rows){let sums=[];for(let s=0;s<rows;s++){let sum=0;for(let i=0;2*i<=s;i++){const j=s-2*i;if(i+j<rows)sum+=binom(i+j,i)}sums.push(sum)}return sums}
+function binom(n,k){k=Math.min(k,n-k);let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r)}
+function drawPascal(svg,o,active){
+const n=clamp(Number(o.rows)||7,2,18),classic=o.layout!=='axes';
+const W=500,H=310,pts=[],sqrt3=Math.sqrt(3);let step=0,left=0,bottom=0,top=0;
+if(classic){
+  step=Math.min(420/(n-1),270/(sqrt3/2*(n-1)));
+  top=(H-(n-1)*step*sqrt3/2)/2;
+  for(let r=0;r<n;r++)for(let k=0;k<=r;k++){
+    const i=k,j=r-k,x=W/2+(i-j)*step/2,y=top+r*step*sqrt3/2;
+    pts.push({i,j,r,k,x,y,v:binom(r,k)});
+  }
+}else{
+  // First-quadrant right-triangle layout: only lattice points with i+j <= n-1.
+  // The triangle is formed by the coefficient placement; no triangle edge is drawn.
+  step=240/(n-1);left=128;bottom=274;top=bottom-240;
+  for(let i=0;i<n;i++)for(let j=0;j<n-i;j++){
+    const x=left+i*step,y=bottom-j*step;
+    pts.push({i,j,r:i+j,k:i,x,y,v:binom(i+j,i)});
+  }
+}
+// Crop unused SVG whitespace around the actual coefficient layout. This makes the
+// independent-selection frame closely match the visible graph instead of surrounding
+// a much smaller drawing with a large empty rectangle.
+if(pts.length){
+  if(classic){
+    // Keep the full graph viewport so each animated parallel line spans its full width.
+    svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  }else{
+    const minX=left-20,maxX=left+(n-1)*step+52,minY=top-34,maxY=bottom+29;
+    svg.setAttribute('viewBox',`${minX} ${minY} ${Math.max(1,maxX-minX)} ${Math.max(1,maxY-minY)}`);
+  }
+}
+let html='';
+// The coordinate axes are slightly extended past the origin to make their axes role clear.
+if(!classic){
+  const xEnd=left+(n-1)*step,yTop=bottom-(n-1)*step;
+  html+=`<path d="M ${left-14} ${bottom} L ${xEnd+25} ${bottom} M ${left} ${bottom+13} L ${left} ${yTop-19}" stroke="#71849d" stroke-width="1.9" fill="none"/>`;
+  html+=`<text x="${xEnd+31}" y="${bottom+5}" font-size="16" font-weight="700" fill="#536981">x</text>`;
+  html+=`<text x="${left-8}" y="${yTop-12}" font-size="16" font-weight="700" fill="#536981" text-anchor="end">y</text>`;
+  html+=`<text x="${left-10}" y="${bottom+16}" font-size="11" font-weight="600" fill="#536981" text-anchor="end">O</text>`;
+}
+// A single long SVG line is used, rather than joining neighbouring Pascal points.
+if(active>=0){
+  const linePts=pts.filter(p=>2*p.i+p.j===active);
+  if(linePts.length){
+    const p=linePts[0],ux=classic?Math.sqrt(3)/2:1/Math.sqrt(5),uy=classic?-.5:2/Math.sqrt(5),L=1000;
+    html+=`<line x1="${p.x-ux*L}" y1="${p.y-uy*L}" x2="${p.x+ux*L}" y2="${p.y+uy*L}" stroke="${o.accentColor||'#ff9c43'}" stroke-width="2.4" opacity=".95"/>`;
+  }
+}
+const rBase=classic?Math.min(12,step*.22):Math.min(10,step*.22),radius=clamp(rBase,2.8,12);
+pts.forEach(p=>{
+  const on=active>=0&&2*p.i+p.j===active,digits=String(p.v).length;
+  const fs=clamp(Math.min(radius*1.3,(step*.88)/(digits*.58)),2.5,10);
+  html+=`<circle class="pascal-node${on?' active':''}" ${on?`style="fill:${o.accentColor||'#ffe79a'};stroke:${o.accentColor||'#dc9d26'}"`:''} cx="${p.x}" cy="${p.y}" r="${radius}"/><text x="${p.x}" y="${p.y+.5}" font-size="${fs}" fill="#233149" text-anchor="middle" dominant-baseline="central" font-weight="650">${p.v}</text>`;
+});
+svg.innerHTML=html;
+}
+
+function buildFibStrip(o,registerSync=true){
+  const card=document.createElement('div');card.className='fib-strip-card';
+  card.style.setProperty('--fib-accent',o.accentColor||'#8b6bd6');
+  const viewport=document.createElement('div');viewport.className='fib-strip-viewport';
+  const grid=document.createElement('div');grid.className='fib-strip-grid';
+  viewport.appendChild(grid);card.appendChild(viewport);
+  // No inner scrolling: pointer/touch events bubble up so the entire Fibonacci strip can be dragged.
+  const n=clamp(Number(o.terms)||10,2,40);
+  const values=makeSequence(false,n,[0,1]);
+  function paint(){
+    grid.innerHTML='';
+    const active=Number(o.linkedHighlightIndex??-1);
+    values.forEach((value,index)=>{
+      const item=document.createElement('div');
+      item.className='fib-strip-term'+(index===active?' linked-match':'');
+      item.innerHTML=`<span class="fib-strip-index">F<sub>${index}</sub></span><span class="fib-strip-value">${fmt(value)}</span>`;
+      grid.appendChild(item);
+    });
+    // Fit the complete row into the viewport without scrolling or wrapping.
+    // Values use a larger base font; only very long rows are uniformly scaled down.
+    requestAnimationFrame(()=>{
+      const availableW=Math.max(1,viewport.clientWidth-8);
+      const availableH=Math.max(1,viewport.clientHeight-8);
+      const contentW=Math.max(1,grid.scrollWidth);
+      const contentH=Math.max(1,grid.scrollHeight);
+      const scale=Math.min(1,availableW/contentW,availableH/contentH);
+      grid.style.transform=`translate(-50%,-50%) scale(${scale})`;
+    });
+  }
+  if(registerSync&&o.linkedPascalId){
+    sequenceRenderers.set(o.id,(index)=>{
+      o.linkedHighlightIndex=(index>=0&&index<n)?index:-1;
+      paint();
+    });
+  }
+  paint();
+  return card;
+}
+
+function buildSequence(o,editing=false){
+const card=document.createElement('div');card.className='sequence-card';const clip=document.createElement('div');clip.className='inner-clip';card.appendChild(clip);
+const trib=o.kind==='trib',n=clamp(Number(o.terms)||9,4,20),seedCount=trib?3:2;const seeds=o.seeds||(trib?[0,0,1]:[0,1]);const values=makeSequence(trib,n,seeds);card.style.setProperty('--seq-accent',o.accentColor||'#187447');
+const title=document.createElement('div');title.className='seq-title';title.textContent=trib?'トリボナッチ数列':'フィボナッチ数列';clip.appendChild(title);
+const subtitle=document.createElement('div');subtitle.className='seq-subtitle';subtitle.textContent=trib?'直前の3項の和で次の項をつくる':'直前の2項の和で次の項をつくる';clip.appendChild(subtitle);
+const equation=document.createElement('div');equation.className='seq-equation';equation.dataset.equation='';equation.textContent='初期値';clip.appendChild(equation);
+const windowEl=document.createElement('div');windowEl.className='seq-flow-window';const track=document.createElement('div');track.className='seq-flow-track';track.dataset.track='';windowEl.appendChild(track);clip.appendChild(windowEl);
+const controls=document.createElement('div');controls.className='seq-controls';controls.innerHTML=`<button data-a="play">▶ 再生</button><button data-a="pause">Ⅱ 停止</button><button data-a="reset">↺ 最初</button><button data-a="prev">← 前へ</button><button data-a="next">次へ →</button><span class="seq-status" data-status>準備完了</span>`;clip.appendChild(controls);
+const defaults={title:{x:2,y:1,w:96,h:13},subtitle:{x:2,y:14,w:96,h:9},equation:{x:33,y:30,w:34,h:13},flow:{x:0,y:49,w:100,h:37},controls:{x:0,y:87,w:100,h:13}};
+applyStaticPart(title,o,'title',defaults.title);applyStaticPart(subtitle,o,'subtitle',defaults.subtitle);bindInnerPart(equation,o,'equation',defaults.equation,editing);bindInnerPart(windowEl,o,'flow',defaults.flow,editing);applyStaticPart(controls,o,'controls',defaults.controls);
+const status=controls.querySelector('[data-status]');let idx=clamp(Number(o.sequenceStep??(o.linkedPascalId?values.length-1:seedCount-1)),seedCount-1,values.length-1),timer=null,timeout=null;
+function paint(){o.sequenceStep=idx;track.innerHTML='';const addends=new Set(idx>=seedCount?Array.from({length:seedCount},(_,k)=>idx-1-k):[]);const visibleLimit=Math.max(idx,Number(o.linkedHighlightIndex??-1));values.slice(0,visibleLimit+1).forEach((v,k)=>{const d=document.createElement('div');d.className='seq-term'+(k<seedCount?' seed':'')+(addends.has(k)?' adding-input':'')+(k===idx&&idx>=seedCount?' newest':'')+(Number(o.linkedHighlightIndex)===k?' linked-match':'');d.innerHTML=`<span class="term-label">${trib?'T':'F'}${k}</span>${fmt(v)}`;track.appendChild(d)});
+if(idx<seedCount){equation.textContent=trib?'初期値 T₀, T₁, T₂':'初期値 F₀, F₁';}else{const terms=Array.from({length:seedCount},(_,k)=>idx-1-k);const sumParts=terms.map(k=>`<span class="sum-input">${trib?'T':'F'}<sub>${k}</sub></span>`).join(' + ');equation.innerHTML=`<span>${trib?'T':'F'}<sub>${idx}</sub> = ${sumParts} = </span><strong>${fmt(values[idx])}</strong>`;}
+status.textContent=`${idx+1} / ${values.length} 項生成`;
+requestAnimationFrame(()=>{const last=track.lastElementChild;if(!last)return;const maxShift=Math.max(0,track.scrollWidth-windowEl.clientWidth);windowEl.style.justifyContent=maxShift>0?'flex-start':'center';const match=Number(o.linkedHighlightIndex)>=0?track.children[Number(o.linkedHighlightIndex)]:null;let shift=maxShift;if(match&&maxShift>0){const target=match.offsetLeft+match.offsetWidth/2-windowEl.clientWidth/2;shift=clamp(target,0,maxShift)}track.style.transform=`translateX(${-shift}px)`;});}
+function stop(){clearInterval(timer);clearTimeout(timeout);timer=timeout=null}function next(){stop();if(idx<values.length-1){idx++;paint()}else status.textContent='最後の項まで生成済み'}function prev(){stop();if(idx>seedCount-1){idx--;paint()}else status.textContent='初期値まで戻りました'}function play(){stop();if(idx>=values.length-1){idx=seedCount-1;paint()}const delay=Math.max(0,Number(o.delay)||0)*1000,dur=Math.max(.5,Number(o.duration)||8)*1000;const remaining=values.length-1-idx;if(remaining<=0)return;timeout=setTimeout(()=>{const interval=dur/remaining;status.textContent='再生中';timer=setInterval(()=>{if(idx<values.length-1){idx++;paint()}if(idx>=values.length-1)stop()},interval)},delay);status.textContent='再生予約…'}
+controls.querySelector('[data-a="play"]').onclick=play;controls.querySelector('[data-a="pause"]').onclick=()=>{stop();status.textContent='一時停止'};controls.querySelector('[data-a="reset"]').onclick=()=>{stop();idx=seedCount-1;paint();status.textContent='初期値に戻りました'};controls.querySelector('[data-a="next"]').onclick=next;controls.querySelector('[data-a="prev"]').onclick=prev;if(o.linkedPascalId)sequenceRenderers.set(o.id,(index)=>{o.linkedHighlightIndex=index;paint()});paint();return card;
+}
+function makeSequence(trib,n,seeds){let a=trib?BigInt(Number(seeds[0]??0)):BigInt(Number(seeds[0]??0)),b=BigInt(Number(seeds[1]??(trib?0:1))),c=BigInt(Number(seeds[2]??1));let arr=trib?[a,b,c]:[a,b];while(arr.length<n){const next=trib?arr.at(-1)+arr.at(-2)+arr.at(-3):arr.at(-1)+arr.at(-2);arr.push(next)}return arr}
+function fmt(v){return String(v)}
+// UI actions
+$('undoBtn').onclick=undoEdit;$('redoBtn').onclick=redoEdit;$('rangeSelectBtn').onclick=()=>setRangeSelectMode(!rangeSelectMode);
+$('addSlide').onclick=()=>{deck.slides.splice(deck.active+1,0,{id:uid(),name:'新しいスライド',notes:'',objects:[]});deck.active++;selected=null;selectedIds=[];render();save()};
+$('duplicateSlide').onclick=()=>{const s=deep(current());s.id=uid();s.name=(s.name||'スライド')+' のコピー';s.objects.forEach(o=>o.id=uid());deck.slides.splice(deck.active+1,0,s);deck.active++;selected=null;selectedIds=[];render();save()};
+$('deleteSlide').onclick=()=>{if(deck.slides.length===1){toast('最後の1枚は削除できません');return}deck.slides.splice(deck.active,1);deck.active=clamp(deck.active,0,deck.slides.length-1);selected=null;selectedIds=[];render();save()};
+$('moveSlideUp').onclick=()=>moveSlide(-1);$('moveSlideDown').onclick=()=>moveSlide(1);function moveSlide(d){let i=deck.active,j=i+d;if(j<0||j>=deck.slides.length)return;[deck.slides[i],deck.slides[j]]=[deck.slides[j],deck.slides[i]];deck.active=j;render();save()}
+$('addText').onclick=()=>{addObj(baseText());};
+$('addImage').onclick=()=>{$('imageInput').click()};
+$('imageInput').onchange=e=>{const f=e.target.files[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{const old=objById(modalTarget);if(old&&old.type==='image'){old.src=reader.result;modalTarget=null;render();save()}else addObj({id:uid(),type:'image',x:20,y:20,w:55,h:48,src:reader.result,fit:'contain',alt:f.name});$('imageInput').value=''};reader.readAsDataURL(f)};
+$('addFormula').onclick=()=>{modalTarget=null;$('formulaInput').value='T_n=T_{n-1}+T_{n-2}+T_{n-3}';showFormulaModal()};
+$('formulaInput').addEventListener('input',()=>{const p=$('formulaPreview');p.innerHTML='\\('+escapeTex($('formulaInput').value)+'\\)';if(window.MathJax?.typesetPromise)MathJax.typesetPromise([p]).catch(()=>{})});
+function showFormulaModal(){$('formulaModal').classList.add('open');const p=$('formulaPreview');p.innerHTML='\\('+escapeTex($('formulaInput').value)+'\\)';if(window.MathJax?.typesetPromise)MathJax.typesetPromise([p]).catch(()=>{})}
+$('formulaCancel').onclick=()=>$('formulaModal').classList.remove('open');$('formulaInsert').onclick=()=>{const tex=$('formulaInput').value.trim();if(modalTarget){const o=objById(modalTarget);if(o)o.tex=tex;modalTarget=null;render();save()}else addObj({id:uid(),type:'formula',x:15,y:25,w:65,h:20,tex});$('formulaModal').classList.remove('open')};
+$('addPascal').onclick=()=>{const pascalId=uid(),fibId=uid();current().objects.push({id:pascalId,type:'pascal',x:5,y:8,w:58,h:80,rows:7,layout:'classic',animation:'fib',delay:0,duration:7,step:-1,linkedSequenceId:fibId},{id:fibId,type:'fibstrip',x:64,y:21,w:34,h:58,terms:10,seeds:[0,1],accentColor:'#8b6bd6',linkedPascalId:pascalId,linkedHighlightIndex:-1});selected=pascalId;selectedIds=[pascalId];selectedPart=null;render();save();toast('パスカル図と連動フィボナッチ数列を追加しました')};
+$('addFib').onclick=()=>addObj({id:uid(),type:'sequence',kind:'fib',x:15,y:22,w:70,h:54,terms:9,seeds:[0,1],delay:0,duration:8});
+$('addTribonacci').onclick=()=>addObj({id:uid(),type:'sequence',kind:'trib',x:15,y:22,w:70,h:54,terms:9,seeds:[0,0,1],delay:0,duration:9});
+$('addPyramid').onclick=()=>addObj({id:uid(),type:'pyramid',x:10,y:7,w:80,h:85});
+$('addExternal').onclick=()=>{$('externalTitleInput').value='外部インタラクティブ図';$('externalUrlInput').value='';$('externalModal').classList.add('open');setTimeout(()=>$('externalUrlInput').focus(),50)};
+$('externalCancel').onclick=()=>$('externalModal').classList.remove('open');
+$('externalInsert').onclick=()=>{const url=normalizeEmbedUrl($('externalUrlInput').value);if(!url){toast('有効なHTTP/HTTPS URLを入力してください');$('externalUrlInput').focus();return;}const title=$('externalTitleInput').value.trim()||'外部インタラクティブ図';$('externalModal').classList.remove('open');const count=current().objects.filter(v=>v.type==='external').length,offset=Math.min(count*3,18);addObj({id:uid(),type:'external',title,url,x:10+offset,y:12+offset,w:80,h:72});toast('外部インタラクティブ図を追加しました')};
+$('externalUrlInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('externalInsert').click()});
+$('externalModal').addEventListener('click',e=>{if(e.target===$('externalModal'))$('externalModal').classList.remove('open')});
+$('addRect').onclick=()=>addObj({id:uid(),type:'shape',shapeKind:'rect',x:28,y:28,w:36,h:28,fillColor:'#4f86d9',fillOpacity:35,strokeColor:'#285a9b',strokeWidth:2});
+$('addEllipse').onclick=()=>addObj({id:uid(),type:'shape',shapeKind:'ellipse',x:28,y:28,w:36,h:28,fillColor:'#4f86d9',fillOpacity:35,strokeColor:'#285a9b',strokeWidth:2});
+$('addTriangle').onclick=()=>addObj({id:uid(),type:'shape',shapeKind:'triangle',x:28,y:24,w:36,h:34,fillColor:'#4f86d9',fillOpacity:35,strokeColor:'#285a9b',strokeWidth:2});
+$('copyElements').onclick=()=>copySelectedObjects(false);
+$('cutElements').onclick=()=>copySelectedObjects(true);
+$('pasteElements').onclick=()=>pasteObjects();
+$('saveJson').onclick=()=>{const blob=new Blob([JSON.stringify(deck,null,2)],{type:'application/json'});downloadBlob(blob,'tribonacci-presentation.json');toast('プレゼンデータを書き出しました')};
+let html2canvasLoad=null,jszipLoad=null;
+function loadExternalScript(src,ready,cacheName){
+  if(ready())return Promise.resolve();
+  if(cacheName==='html2canvas'&&html2canvasLoad)return html2canvasLoad;
+  if(cacheName==='jszip'&&jszipLoad)return jszipLoad;
+  const promise=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=src;script.async=true;script.onload=()=>ready()?resolve():reject(new Error('ライブラリを読み込めませんでした'));script.onerror=()=>reject(new Error('画像出力ライブラリの読み込みに失敗しました'));document.head.appendChild(script)});
+  if(cacheName==='html2canvas')html2canvasLoad=promise;else jszipLoad=promise;return promise;
+}
+async function ensureImageTools(withZip=false){
+  await loadExternalScript('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js',()=>typeof window.html2canvas==='function','html2canvas');
+  if(withZip)await loadExternalScript('https://cdn.jsdelivr.net/npm/jszip@3.10.2/dist/jszip.min.js',()=>typeof window.JSZip==='function','jszip');
+}
+function safeFilePart(s){return String(s||'slide').normalize('NFKC').replace(/[\\/:*?"<>|]/g,'_').replace(/\s+/g,'_').slice(0,48)||'slide'}
+function waitForImages(root){return Promise.all([...root.querySelectorAll('img')].map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.onload=resolve;img.onerror=resolve;setTimeout(resolve,8000)})))}
+async function captureSlidePng(slideData){
+  const stage=document.createElement('div');stage.className='slide';
+  Object.assign(stage.style,{position:'fixed',left:'-20000px',top:'0',width:'1600px',height:'900px',aspectRatio:'auto',borderRadius:'0',boxShadow:'none',zIndex:'-1'});
+  document.body.appendChild(stage);
+  try{
+    renderSlide(stage,slideData,true);
+    if(window.MathJax?.typesetPromise)await MathJax.typesetPromise([stage]);
+    if(document.fonts?.ready)await document.fonts.ready;
+    await waitForImages(stage);
+    const canvas=await html2canvas(stage,{backgroundColor:'#ffffff',scale:2,useCORS:true,allowTaint:false,logging:false,width:1600,height:900,windowWidth:1600,windowHeight:900,scrollX:0,scrollY:0});
+    return await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('PNGを生成できませんでした')),'image/png'));
+  }finally{stage.remove()}
+}
+$('exportCurrentPng').onclick=async()=>{
+  const button=$('exportCurrentPng');button.disabled=true;
+  try{toast('画像出力ライブラリを準備しています…');await ensureImageTools(false);const slide=current();const blob=await captureSlidePng(slide);downloadBlob(blob,`${String(deck.active+1).padStart(2,'0')}_${safeFilePart(slide.name)}.png`);toast('このスライドをPNGで書き出しました');}
+  catch(e){console.error(e);toast(e.message||'画像を書き出せませんでした')}
+  finally{button.disabled=false}
+};
+$('exportAllPng').onclick=async()=>{
+  const button=$('exportAllPng');button.disabled=true;
+  try{
+    toast('画像出力ライブラリを準備しています…');await ensureImageTools(true);const zip=new JSZip();
+    for(let i=0;i<deck.slides.length;i++){
+      toast(`スライド ${i+1} / ${deck.slides.length} を画像化しています…`);
+      const slide=deck.slides[i],blob=await captureSlidePng(slide);
+      zip.file(`${String(i+1).padStart(2,'0')}_${safeFilePart(slide.name)}.png`,blob);
+    }
+    toast('PNGをZIPにまとめています…');const zipBlob=await zip.generateAsync({type:'blob'});downloadBlob(zipBlob,'tribonacci-slides-png.zip');toast('全スライドをPNGで書き出しました');
+  }catch(e){console.error(e);toast(e.message||'画像を書き出せませんでした')}
+  finally{button.disabled=false}
+};
+
+function downloadBlob(blob,name){const a=document.createElement('a');const u=URL.createObjectURL(blob);a.href=u;a.download=name;a.style.display='none';document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(u)},1500)}
+$('loadJson').onclick=()=>$('jsonInput').click();$('jsonInput').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.slides)||!d.slides.length)throw Error('invalid');deck=d;ensureDeckSettings();migrateLinkedFibStrips();migrateInnerDefaults();deck.active=clamp(Number(deck.active)||0,0,deck.slides.length-1);selected=null;selectedIds=[];render();save();toast('データを読み込みました')}catch(err){toast('JSONを読み込めませんでした')}};r.readAsText(f);e.target.value=''};
+function updatePresentNavigation(){const prev=$('presentPrev'),next=$('presentNext'),counter=$('presentCounter');if(prev)prev.disabled=deck.active<=0;if(next)next.disabled=deck.active>=deck.slides.length-1;if(counter)counter.textContent=`${deck.active+1} / ${deck.slides.length}`;updatePresentationSettings();}
+function goPresentation(delta){if(!present)return;const next=clamp(deck.active+delta,0,deck.slides.length-1);if(next===deck.active)return;deck.active=next;selected=null;selectedIds=[];selectedPart=null;renderSlide();updatePresentNavigation();}
+$('presentPrev').onclick=()=>goPresentation(-1);$('presentNext').onclick=()=>goPresentation(1);
+$('presentBtn').onclick=()=>togglePresent();function togglePresent(){present=!present;$('app').classList.toggle('presenting',present);$('presentBtn').textContent=present?'✕ 編集に戻る':'▶ 発表';if(present){selected=null;selectedIds=[];selectedPart=null;renderSlide();document.body.style.overflow='hidden';updatePresentNavigation();requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));}else{presentTouchStart=null;document.body.style.overflow='';render();}}
+document.addEventListener('keydown',e=>{
+  if(present){if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){e.preventDefault();goPresentation(1)}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();goPresentation(-1)}else if(e.key==='Escape')togglePresent();return;}
+  const editingText=['INPUT','TEXTAREA'].includes(document.activeElement.tagName)||document.activeElement.isContentEditable;
+  if((e.ctrlKey||e.metaKey)&&!editingText){
+    const key=e.key.toLowerCase();
+    if(key==='c'){e.preventDefault();copySelectedObjects(false);return;}
+    if(key==='x'){e.preventDefault();copySelectedObjects(true);return;}
+    if(key==='v'){e.preventDefault();pasteObjects();return;}
+    if(key==='z'){e.preventDefault();if(e.shiftKey)redoEdit();else undoEdit();return;}
+    if(key==='y'){e.preventDefault();redoEdit();return;}
+  }
+  if((e.key==='Delete'||e.key==='Backspace')&&selected&&!editingText){$('deleteObj')?.click();}
+});
+// On iPad/iPhone, swipe horizontally anywhere on the presentation canvas.
+// Ignore buttons, controls and embedded frames so their own interactions remain intact.
+const stageWrap=$('stageWrap');
+stageWrap.addEventListener('touchstart',e=>{if(!present||e.touches.length!==1){presentTouchStart=null;return;}if(e.target.closest('button,input,select,textarea,a,iframe,[contenteditable="true"]')){presentTouchStart=null;return;}const t=e.touches[0];presentTouchStart={x:t.clientX,y:t.clientY,time:Date.now()};},{passive:true});
+stageWrap.addEventListener('touchend',e=>{if(!present||!presentTouchStart||e.changedTouches.length!==1){presentTouchStart=null;return;}const t=e.changedTouches[0],dx=t.clientX-presentTouchStart.x,dy=t.clientY-presentTouchStart.y,elapsed=Date.now()-presentTouchStart.time;presentTouchStart=null;if(Math.abs(dx)>=55&&Math.abs(dx)>Math.abs(dy)*1.25&&elapsed<1200){goPresentation(dx<0?1:-1);}},{passive:true});
+stageWrap.addEventListener('touchcancel',()=>{presentTouchStart=null;},{passive:true});
+$('slideCanvas').addEventListener('pointerdown',e=>{if(e.target.id!=='slideCanvas')return;if(rangeSelectMode){startMarquee(e);return;}selected=null;selectedIds=[];selectedPart=null;lastInnerTap=null;lastTextTap=null;renderInspector();document.querySelectorAll('.slide-object').forEach(n=>n.classList.remove('selected','multi-selected','inner-editing'));document.querySelectorAll('.inner-part.active').forEach(n=>n.classList.remove('active'));document.querySelectorAll('.inner-handles-layer,.multi-selection-box').forEach(n=>n.remove())});
+document.querySelectorAll('.mobile-tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.mobile-tabs button').forEach(x=>x.classList.toggle('active',x===b));const ws=document.querySelector('.workspace');const tab=b.dataset.tab;ws.classList.remove('mobile-show-slides','mobile-show-settings');if(tab==='slides')ws.classList.add('mobile-show-slides');else if(tab==='settings'){ws.classList.add('mobile-show-settings');if(!selected)toast('スライド上の要素を選ぶと編集項目が表示されます')} });$('slideCanvas').addEventListener('click',()=>{const ws=document.querySelector('.workspace');ws.classList.remove('mobile-show-slides','mobile-show-settings');document.querySelectorAll('.mobile-tabs button').forEach(x=>x.classList.toggle('active',x.dataset.tab==='canvas'))});
+// Close portrait panels when tapping the canvas or surrounding empty space.
+document.addEventListener('pointerdown',e=>{
+  if(!window.matchMedia('(max-width: 900px)').matches)return;
+  const ws=document.querySelector('.workspace');if(!ws.classList.contains('mobile-show-slides')&&!ws.classList.contains('mobile-show-settings'))return;
+  if(e.target.closest('.sidebar.left,.sidebar.right,.mobile-tabs'))return;
+  ws.classList.remove('mobile-show-slides','mobile-show-settings');
+  document.querySelectorAll('.mobile-tabs button').forEach(x=>x.classList.toggle('active',x.dataset.tab==='canvas'));
+},{capture:true});
+// Avoid layout overflow from large numeric labels.
+loadLocal();ensureDeckSettings();migrateInnerDefaults();initHistory();render();setRangeSelectMode(false);document.addEventListener('DOMContentLoaded',()=>{if(window.MathJax?.typesetPromise)MathJax.typesetPromise().catch(()=>{})});
+})();
+</script>
+</body>
+</html>
